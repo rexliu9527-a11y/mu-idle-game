@@ -1,69 +1,1033 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#17130f"><title>MU · 暗影远征</title>
-<style>
-:root{--bg:#100e0c;--panel:#211b16;--panel2:#2b231b;--gold:#c6a15a;--gold2:#f0d18a;--text:#e8dcc3;--muted:#a99b82;--line:#5b482e;--green:#91b878;--red:#c87965}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#33271b 0,#15110e 48%,#0d0b09 100%);color:var(--text);font:14px/1.45 system-ui,-apple-system,"PingFang SC",sans-serif;min-height:100vh}
-.app{max-width:480px;margin:auto;min-height:100vh;padding:10px 10px 82px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:7px 3px 12px}.brand{font-family:Georgia,serif;letter-spacing:2px;color:var(--gold2);font-size:21px;text-shadow:0 2px 8px #000}.sub{font-size:10px;color:var(--muted);letter-spacing:2px}.level{color:var(--gold2);font-weight:700}
-.panel{background:linear-gradient(145deg,#30271e,#1b1713 70%);border:1px solid #675133;border-radius:8px;box-shadow:0 5px 18px #0008,inset 0 1px #ffffff0d;margin-top:10px;padding:12px}.panel-title{display:flex;justify-content:space-between;align-items:center;color:var(--gold2);font-weight:700;margin-bottom:9px}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#120f0c;border:1px solid #493923;border-radius:5px;padding:8px}.stat b{display:block;color:#f1dfb8;font-size:15px}.bar{height:7px;background:#090807;border:1px solid #57452c;border-radius:8px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#8b2821,#d36a48);width:100%}.bar.exp i{background:linear-gradient(90deg,#79602b,#d8b65e)}
-.monster{display:flex;align-items:center;gap:12px}.mobicon{width:76px;height:76px;flex:none;border:1px solid #765d35;border-radius:8px;background:radial-gradient(circle,#5d422b,#17120e 70%);display:grid;place-items:center}.mobicon svg{width:62px;height:62px;filter:drop-shadow(0 3px 5px #000)}.mobname{font-size:17px;color:#f0d18a;font-weight:700}.actions{display:flex;gap:7px;margin-top:10px}.btn{border:1px solid #927341;background:linear-gradient(#584327,#302315);color:#f3dfb5;border-radius:5px;padding:9px 12px;font-weight:700;flex:1}.btn:active{transform:translateY(1px);filter:brightness(1.2)}.btn.secondary{background:#211b15;border-color:#57452f;color:#c7b99e}.feed{height:148px;overflow:auto;background:#100d0b;border:1px solid #4c3b27;border-radius:5px;padding:8px;font-size:12px}.log{padding:3px 0;border-bottom:1px dashed #3a3024}.gold{color:#e4bd68}.good{color:#a8ca8d}.rare{color:#c79be7}.tabs{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#17120e;border-top:1px solid #765b34;padding:7px 5px max(7px,env(safe-area-inset-bottom));z-index:5}.tab{border:0;background:transparent;color:#9f927d;padding:5px 0;font-size:12px}.tab.active{color:#f0d18a}.tab span{display:block;font-size:19px;margin-bottom:2px}.page{display:none}.page.active{display:block}.equip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.slot{aspect-ratio:1;background:#100d0b;border:1px solid #55432c;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:4px;text-align:center;font-size:10px;color:var(--muted)}.slot svg{width:38px;height:38px}.slot.filled{border-color:#a3834d;color:#e9d8b5}.slot small{font-size:9px}.itemlist{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.item{border:1px solid #57452e;background:#120f0c;border-radius:5px;padding:5px;text-align:center;min-width:0}.item svg{width:43px;height:43px}.item strong{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item small{font-size:9px;color:var(--muted)}.item button{font-size:10px;margin-top:4px;padding:4px 2px;width:100%}.common{color:#c9c1ad}.uncommon{color:#9bc58d}.raretext{color:#c99ce9}.legendary{color:#e5b85e}.rowline{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #3c3022}.notice{font-size:11px;color:#9f927d;text-align:center;padding:10px 4px}.hidden{display:none!important}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇迹 MU: 经典放置版 Remastered</title>
+    <style>
+        :root {
+            --mu-gold: #d4af37;
+            --mu-gold-glow: #ffea79;
+            --mu-dark-bg: #0a0b10;
+            --mu-panel-bg: rgba(16, 18, 26, 0.96);
+            --mu-border: #4a3e2a;
+            --mu-border-highlight: #a3824c;
+            --mu-exc-green: #2ecc71;
+            --mu-bless-blue: #00d2ff;
+            --mu-soul-purple: #e056fd;
+            --mu-chaos-gold: #ff9f43;
+            --mu-crit-blue: #3498db;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body {
+            background-color: var(--mu-dark-bg);
+            background-image: radial-gradient(circle at center, #181b29 0%, #06070a 100%);
+            color: #d1d5db;
+            font-family: 'Segoe UI', Tahoma, 'Microsoft YaHei', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        /* 游戏总容器 */
+        #game-container {
+            display: grid;
+            grid-template-columns: 340px 440px 420px;
+            gap: 12px;
+            background: var(--mu-panel-bg);
+            border: 2px solid var(--mu-border);
+            box-shadow: 0 0 35px rgba(0,0,0,0.9), inset 0 0 20px rgba(212,175,55,0.12);
+            padding: 14px;
+            border-radius: 4px;
+            max-width: 1240px;
+            width: 100%;
+        }
+
+        .panel {
+            background: rgba(10, 12, 18, 0.9);
+            border: 1px solid var(--mu-border);
+            padding: 12px;
+            border-radius: 3px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .panel-header {
+            color: var(--mu-gold);
+            font-size: 14px;
+            font-weight: bold;
+            border-bottom: 1px solid var(--mu-border);
+            padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-shadow: 0 0 6px rgba(212,175,55,0.4);
+        }
+
+        /* ================= 1. 角色纸娃娃界面 ================= */
+        .character-doll {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(4, 72px);
+            gap: 6px;
+            background: radial-gradient(circle, rgba(28,32,48,0.5) 0%, rgba(4,5,8,0.9) 100%);
+            padding: 8px;
+            border: 1px solid #252836;
+            border-radius: 2px;
+        }
+
+        .equip-slot {
+            border: 1px dashed var(--mu-border);
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .equip-slot:hover { border-color: var(--mu-gold); background: rgba(212,175,55,0.08); }
+        .equip-slot.has-item { border-style: solid; border-color: var(--mu-border-highlight); background: rgba(18,22,32,0.7); }
+        .slot-label { font-size: 10px; color: #666; position: absolute; bottom: 2px; pointer-events: none; }
+
+        /* 纸娃娃经典九宫格定位 */
+        .slot-wings    { grid-column: 2; grid-row: 1; }
+        .slot-pendant  { grid-column: 3; grid-row: 1; }
+        .slot-ring_l   { grid-column: 1; grid-row: 1; }
+        .slot-head     { grid-column: 2; grid-row: 2; }
+        .slot-weapon_r { grid-column: 1; grid-row: 2 / span 2; }
+        .slot-armor    { grid-column: 2; grid-row: 3; }
+        .slot-shield_l { grid-column: 3; grid-row: 2 / span 2; }
+        .slot-pants    { grid-column: 2; grid-row: 4; }
+        .slot-gloves   { grid-column: 1; grid-row: 4; }
+        .slot-boots    { grid-column: 3; grid-row: 4; }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            font-size: 11px;
+        }
+        .stat-item { display: flex; justify-content: space-between; background: rgba(0,0,0,0.4); padding: 4px 6px; border: 1px solid #1a1c24; }
+        .stat-val { color: #fff; font-weight: bold; }
+        .stat-val.gold { color: var(--mu-gold-glow); }
+        .stat-val.green { color: var(--mu-exc-green); }
+
+        /* ================= 2. 战斗与地图区域 ================= */
+        .battle-screen {
+            height: 190px;
+            background: linear-gradient(to bottom, #0f1118, #1c130d);
+            border: 1px solid var(--mu-border);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+            border-radius: 2px;
+        }
+
+        .map-selector {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .map-btn {
+            background: #171822;
+            border: 1px solid var(--mu-border);
+            color: #8c92a4;
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .map-btn.active {
+            background: #4a381f;
+            color: #fff;
+            border-color: var(--mu-gold);
+            box-shadow: 0 0 8px rgba(212,175,55,0.4);
+        }
+
+        .battle-stage {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 110px;
+        }
+        .fighter {
+            text-align: center;
+            position: relative;
+            width: 120px;
+        }
+        .fighter-avatar {
+            font-size: 38px;
+            filter: drop-shadow(0 0 8px rgba(0,0,0,0.8));
+            transition: transform 0.1s;
+        }
+        .fighter-avatar.attack { transform: scale(1.2) translateX(10px); }
+        .hp-bar-wrap {
+            width: 100%;
+            height: 7px;
+            background: #222;
+            border: 1px solid #444;
+            margin-top: 6px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .hp-bar-fill {
+            height: 100%;
+            background: #e74c3c;
+            width: 100%;
+            transition: width 0.12s ease;
+        }
+
+        /* 飘字特效 */
+        .damage-number {
+            position: absolute;
+            font-weight: 900;
+            font-size: 15px;
+            animation: floatDamage 0.85s forwards ease-out;
+            pointer-events: none;
+            text-shadow: 1px 1px 2px #000;
+        }
+        .dmg-normal { color: #ffffff; }
+        .dmg-crit { color: var(--mu-crit-blue); font-size: 17px; }
+        .dmg-exc { color: var(--mu-exc-green); font-size: 19px; text-shadow: 0 0 6px var(--mu-exc-green); }
+        .dmg-double { color: #f39c12; font-size: 21px; text-shadow: 0 0 8px #e67e22; }
+
+        @keyframes floatDamage {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            20% { transform: translateY(-10px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-45px) scale(1); }
+        }
+
+        /* 战斗日志 */
+        .log-box {
+            height: 130px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.65);
+            border: 1px solid #1a1c24;
+            padding: 6px;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-family: monospace;
+        }
+        .log-drop { color: var(--mu-gold-glow); }
+        .log-exc { color: var(--mu-exc-green); font-weight: bold; }
+        .log-jewel { color: var(--mu-bless-blue); font-weight: bold; }
+
+        /* ================= 3. 背包与物品系统 ================= */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 44px);
+            gap: 3px;
+            background: #06070a;
+            border: 1px solid var(--mu-border);
+            padding: 4px;
+        }
+        .grid-cell {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .grid-cell.drag-over { background: rgba(212,175,55,0.25); border-color: var(--mu-gold); }
+
+        .item-icon {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            cursor: grab;
+        }
+        .item-icon:active { cursor: grabbing; }
+        .item-icon svg { width: 82%; height: 82%; filter: drop-shadow(0 0 3px rgba(0,0,0,0.9)); }
+        
+        /* 卓越与强化光效 */
+        .item-icon.exc { filter: drop-shadow(0 0 4px var(--mu-exc-green)); }
+        .item-icon.plus-high { animation: itemPulse 1.4s infinite alternate; }
+        @keyframes itemPulse {
+            from { filter: drop-shadow(0 0 2px var(--mu-gold)); }
+            to { filter: drop-shadow(0 0 8px var(--mu-gold-glow)); }
+        }
+
+        .item-level-tag {
+            position: absolute;
+            top: 1px;
+            right: 2px;
+            font-size: 9px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 2px #000;
+        }
+
+        /* ================= 4. 仙踪林锻造炉 ================= */
+        .forge-box {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--mu-border);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .forge-slots {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .forge-slot {
+            width: 46px;
+            height: 46px;
+            border: 1px dashed var(--mu-border);
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .forge-slot.active { border-style: solid; border-color: var(--mu-gold); }
+
+        .btn-mu {
+            background: linear-gradient(to bottom, #534228, #2a1f12);
+            border: 1px solid var(--mu-gold);
+            color: #fff;
+            padding: 5px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s;
+            border-radius: 2px;
+        }
+        .btn-mu:hover {
+            background: linear-gradient(to bottom, #725b39, #3d2f1c);
+            box-shadow: 0 0 8px var(--mu-gold);
+        }
+
+        /* Tooltip 悬浮窗 */
+        #tooltip {
+            position: absolute;
+            display: none;
+            background: rgba(6, 8, 14, 0.98);
+            border: 1px solid var(--mu-border-highlight);
+            box-shadow: 0 0 16px rgba(0,0,0,0.95);
+            padding: 10px;
+            border-radius: 2px;
+            z-index: 1000;
+            pointer-events: none;
+            font-size: 12px;
+            min-width: 190px;
+            line-height: 1.4;
+        }
+        .tt-name { font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+        .tt-normal { color: #fff; }
+        .tt-exc { color: var(--mu-exc-green); text-shadow: 0 0 4px rgba(46,204,113,0.6); }
+        .tt-stat { color: #aaa; }
+        .tt-opt { color: #74b9ff; }
+        .tt-exc-opt { color: var(--mu-exc-green); }
+    </style>
 </head>
-<body><main class="app">
-<header class="top"><div><div class="brand">MU · 暗影远征</div><div class="sub">IDLE ADVENTURE · ORIGINAL EDITION</div></div><div class="level" id="headLevel">Lv. 1</div></header>
-<section class="page active" id="hunt">
-<div class="panel"><div class="panel-title"><span>角色状态</span><span class="muted" id="className">暗影剑士</span></div><div class="stats">
-<div class="stat">生命 <b id="hpText">120 / 120</b><div class="bar"><i id="hpBar"></i></div></div>
-<div class="stat">魔力 <b>40 / 40</b><div class="bar exp"><i style="width:100%"></i></div></div>
-<div class="stat">攻击力 <b id="atk">12 - 18</b></div><div class="stat">防御力 <b id="def">5</b></div>
-</div><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px"><span>经验 <b id="expText">0 / 100</b></span><span>金币 <b class="gold" id="gold">0</b></span></div><div class="bar exp"><i id="expBar" style="width:0%"></i></div></div>
-<div class="panel"><div class="panel-title"><span>当前狩猎区域</span><span class="muted">勇者大陆 · 郊外</span></div><div class="monster"><div class="mobicon" id="mobArt"></div><div style="flex:1"><div class="mobname" id="mobName">森林哥布林</div><div class="muted" style="font-size:12px" id="mobDesc">Lv. 1 · 普通怪物</div><div style="margin-top:8px;font-size:11px">怪物生命 <span id="mobHpText">35 / 35</span></div><div class="bar"><i id="mobHpBar" style="background:linear-gradient(90deg,#79221b,#c55b42);width:100%"></i></div></div></div>
-<div class="actions"><button class="btn" id="huntToggle">暂停挂机</button><button class="btn secondary" id="nextMob">切换目标</button></div></div>
-<div class="panel"><div class="panel-title"><span>冒险日志</span><span class="muted">最新记录在底部</span></div><div class="feed" id="feed"></div></div>
-<div class="notice">自动战斗会持续进行。装备掉落、经验和金币会自动计入角色。</div>
-</section>
-<section class="page" id="character">
-<div class="panel"><div class="panel-title"><span>角色装备</span><span class="muted">暗影剑士</span></div><div class="equip-grid" id="equipGrid"></div></div>
-<div class="panel"><div class="panel-title">角色属性</div><div id="charStats"></div></div>
-</section>
-<section class="page" id="bag">
-<div class="panel"><div class="panel-title"><span>物品背包</span><span class="muted" id="bagCount">0 / 40</span></div><div class="itemlist" id="items"></div><div class="notice" id="emptyBag">背包空空如也，去狩猎寻找装备吧。</div></div>
-</section>
-<section class="page" id="system">
-<div class="panel"><div class="panel-title">游戏设置</div><div class="rowline"><span>自动战斗</span><b id="autoState" class="good">运行中</b></div><div class="rowline"><span>角色等级</span><b id="sysLevel">1</b></div><div class="rowline"><span>累计击败</span><b id="kills">0</b></div><div class="rowline"><span>累计掉落</span><b id="drops">0</b></div><button class="btn secondary" id="saveBtn" style="width:100%;margin-top:12px">立即保存</button><button class="btn secondary" id="resetBtn" style="width:100%;margin-top:8px">重置游戏存档</button><p class="notice">进度保存在当前浏览器本地。清除浏览器数据可能导致存档丢失。</p></div>
-</section>
-</main>
-<nav class="tabs"><button class="tab active" data-page="hunt"><span>⚔</span>狩猎</button><button class="tab" data-page="character"><span>♙</span>角色</button><button class="tab" data-page="bag"><span>▦</span>背包</button><button class="tab" data-page="system"><span>⚙</span>设置</button></nav>
+<body>
+
+<div id="game-container">
+    <!-- 左栏：角色状态与纸娃娃 -->
+    <div class="panel">
+        <div class="panel-header">
+            <span>角色装备 [大骑士]</span>
+            <span id="player-cp" style="color:var(--mu-gold-glow)">战力: 0</span>
+        </div>
+
+        <div class="character-doll">
+            <div class="equip-slot slot-ring_l" data-slot="ring_l"><span class="slot-label">戒指</span></div>
+            <div class="equip-slot slot-wings" data-slot="wings"><span class="slot-label">翅膀</span></div>
+            <div class="equip-slot slot-pendant" data-slot="pendant"><span class="slot-label">项链</span></div>
+            <div class="equip-slot slot-weapon_r" data-slot="weapon_r"><span class="slot-label">主手武器</span></div>
+            <div class="equip-slot slot-head" data-slot="head"><span class="slot-label">头盔</span></div>
+            <div class="equip-slot slot-shield_l" data-slot="shield_l"><span class="slot-label">副手/盾</span></div>
+            <div class="equip-slot slot-armor" data-slot="armor"><span class="slot-label">铠甲</span></div>
+            <div class="equip-slot slot-gloves" data-slot="gloves"><span class="slot-label">护手</span></div>
+            <div class="equip-slot slot-pants" data-slot="pants"><span class="slot-label">护腿</span></div>
+            <div class="equip-slot slot-boots" data-slot="boots"><span class="slot-label">鞋子</span></div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-item"><span>等级:</span><span id="st-level" class="stat-val">1</span></div>
+            <div class="stat-item"><span>奇迹金币(Zen):</span><span id="st-zen" class="stat-val gold">0</span></div>
+            <div class="stat-item"><span>物理攻击力:</span><span id="st-atk" class="stat-val">0 - 0</span></div>
+            <div class="stat-item"><span>物理防御力:</span><span id="st-def" class="stat-val">0</span></div>
+            <div class="stat-item"><span>最大生命值:</span><span id="st-hp" class="stat-val">0</span></div>
+            <div class="stat-item"><span>卓越一击率:</span><span id="st-exc-rate" class="stat-val green">5%</span></div>
+        </div>
+    </div>
+
+    <!-- 中栏：挂机大陆与战斗 -->
+    <div class="panel" style="justify-content:space-between;">
+        <div>
+            <div class="panel-header">
+                <span>挂机大陆</span>
+                <span id="current-map-name" style="font-size:12px; color:#aaa;">勇者大陆</span>
+            </div>
+            
+            <div class="map-selector" id="map-list"></div>
+
+            <div class="battle-screen" id="battle-screen">
+                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                    <span id="bat-player-name">Lv.1 剑士</span>
+                    <span id="bat-monster-name" style="color:#e74c3c">幼龙</span>
+                </div>
+
+                <div class="battle-stage">
+                    <div class="fighter" id="player-fighter">
+                        <div class="fighter-avatar">🧙‍♂️</div>
+                        <div class="hp-bar-wrap"><div class="hp-bar-fill" id="p-hp-bar"></div></div>
+                    </div>
+                    <div style="color:var(--mu-gold); font-weight:900; font-size:20px; text-shadow:0 0 5px #000;">VS</div>
+                    <div class="fighter" id="monster-fighter">
+                        <div class="fighter-avatar" id="m-avatar">🦎</div>
+                        <div class="hp-bar-wrap"><div class="hp-bar-fill" id="m-hp-bar"></div></div>
+                    </div>
+                </div>
+
+                <div style="font-size:11px; color:#777; text-align:center;">全自动战斗挂机中...</div>
+            </div>
+        </div>
+
+        <div>
+            <div class="panel-header">产出日志</div>
+            <div class="log-box" id="game-logs"></div>
+        </div>
+    </div>
+
+    <!-- 右栏：MU网格背包与哥布林锻造炉 -->
+    <div class="panel">
+        <div class="panel-header">
+            <span>储物背包 (右键穿戴/出售)</span>
+            <span id="bag-capacity" style="font-size:12px;">0/64</span>
+        </div>
+
+        <div class="inventory-grid" id="inventory-grid"></div>
+
+        <div class="forge-box">
+            <div style="font-size:11px; color:var(--mu-gold); font-weight:bold; text-align:center;">仙踪林哥布林玛雅炉 (+0 ~ +15)</div>
+            <div class="forge-slots">
+                <div class="forge-slot" id="forge-target" title="目标装备 (右键快速放入)"></div>
+                <div style="font-size:18px; color:#666;">+</div>
+                <div class="forge-slot" id="forge-jewel" title="强化宝石 (祝福/灵魂/玛雅)"></div>
+                <button class="btn-mu" id="btn-forge">开始强化</button>
+            </div>
+            <div id="forge-tip" style="font-size:10px; color:#888; text-align:center;">放入装备与对应宝石即可升级属性</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tooltip 浮窗 -->
+<div id="tooltip"></div>
+
 <script>
-const $=id=>document.getElementById(id);
-const art=(kind,color="#c6a15a")=>{let paths={sword:'<path d="M44 5 54 15 25 44 17 36Z"/><path d="m14 39 9 9-6 6-9-9Z"/><path d="m8 54 8-8 4 4-8 8Z"/>',helm:'<path d="M13 48V30a19 19 0 0 1 38 0v18l-9-5H22Z"/><path d="M32 12v31M14 30h36"/>',armor:'<path d="m19 12 13 7 13-7 9 12-7 9-3 23H20l-3-23-7-9Z"/><path d="m19 12 13 7 13-7M32 19v37"/>',shield:'<path d="M32 7 53 15v17c0 13-9 21-21 27C20 53 11 45 11 32V15Z"/><path d="m21 32 7 7 15-17"/>',boots:'<path d="M18 9h15v26l15 7 6 12H10l3-13 5-4Z"/>',ring:'<circle cx="32" cy="34" r="17"/><path d="m32 7 8 10H24Z"/>',potion:'<path d="M25 8h14v10l8 9v22a7 7 0 0 1-7 7H24a7 7 0 0 1-7-7V27l8-9Z"/><path d="M18 36h28"/>',monster:'<path d="M12 24 7 9l17 9h16l17-9-5 17 2 17-12 10H22L10 43Z"/><circle cx="23" cy="34" r="3" fill="#e7d39b"/><circle cx="41" cy="34" r="3" fill="#e7d39b"/><path d="M25 45q7 6 14 0"/>',axe:'<path d="M32 13v43M32 16 13 9 7 27l25-3 19 3 6-18Z"/>'};
-return `<svg viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${paths[kind]||paths.sword}</svg>`};
-const gear=[
-{name:"铁剑",slot:"weapon",kind:"sword",atk:3,def:0,rate:0.42},
-{name:"守卫头盔",slot:"helm",kind:"helm",atk:0,def:3,rate:0.2},
-{name:"皮革护甲",slot:"armor",kind:"armor",atk:0,def:4,rate:0.18},
-{name:"木纹盾",slot:"shield",kind:"shield",atk:0,def:3,rate:0.1},
-{name:"旅行靴",slot:"boots",kind:"boots",atk:0,def:2,rate:0.1},
-{name:"青铜戒指",slot:"ring",kind:"ring",atk:2,def:1,rate:0.08},
-{name:"战斧",slot:"weapon",kind:"axe",atk:6,def:0,rate:0.035}
+/**
+ * 奇迹MU 经典高精度原创矢量图谱 (SVG)
+ */
+const ICONS = {
+    sword_archangel: `<svg viewBox="0 0 64 64"><path d="M54 10 L44 4 L22 26 L26 30 L16 40 L12 36 L6 42 L14 50 L6 58 L10 62 L18 54 L26 62 L32 56 L28 50 L38 40 L42 44 Z" fill="#e0f7fa" stroke="#00bcd4" stroke-width="1.5"/><path d="M42 6 L58 22 L54 26 L38 10 Z" fill="#ffd700"/><circle cx="22" cy="46" r="3" fill="#00e5ff"/></svg>`,
+    sword_destruction: `<svg viewBox="0 0 64 64"><path d="M50 14 L42 6 L18 30 L22 34 L12 44 L8 40 L4 44 L12 52 L4 60 L8 64 L16 56 L24 64 L28 60 L24 52 L34 42 L38 46 Z" fill="#b71c1c" stroke="#ff5252" stroke-width="1.5"/><path d="M38 10 L54 26 L50 30 L34 14 Z" fill="#212121"/></svg>`,
+    armor_dragon: `<svg viewBox="0 0 64 64"><path d="M16 12 L28 4 L36 4 L48 12 L56 24 L48 34 L48 58 L16 58 L16 34 L8 24 Z" fill="#880e4f" stroke="#e91e63" stroke-width="1.5"/><path d="M24 16 L32 8 L40 16 L32 44 Z" fill="#ffd700"/></svg>`,
+    helm_dragon: `<svg viewBox="0 0 64 64"><path d="M14 22 C14 8 50 8 50 22 L54 42 L44 58 L20 58 L10 42 Z" fill="#4a148c" stroke="#ab47bc" stroke-width="1.5"/><circle cx="32" cy="24" r="4" fill="#ffd700"/></svg>`,
+    pants_dragon: `<svg viewBox="0 0 64 64"><path d="M16 8 L48 8 L44 58 L34 58 L32 28 L30 58 L20 58 Z" fill="#311b92" stroke="#7e57c2" stroke-width="1.5"/></svg>`,
+    gloves_dragon: `<svg viewBox="0 0 64 64"><rect x="14" y="12" width="36" height="42" rx="6" fill="#1a237e" stroke="#3f51b5" stroke-width="1.5"/><path d="M18 24 L46 24" stroke="#ffd700" stroke-width="2"/></svg>`,
+    boots_dragon: `<svg viewBox="0 0 64 64"><path d="M14 12 L28 12 L28 40 L46 48 L46 58 L14 58 L14 32 Z" fill="#263238" stroke="#78909c" stroke-width="1.5"/></svg>`,
+    wings_devil: `<svg viewBox="0 0 64 64"><path d="M32 38 C14 10 2 20 2 38 C14 34 22 46 32 60 C42 46 50 34 62 38 C62 20 50 10 32 38 Z" fill="#b71c1c" stroke="#ff1744" stroke-width="1.5"/><circle cx="32" cy="42" r="5" fill="#ffd700"/></svg>`,
+    pendant: `<svg viewBox="0 0 64 64"><circle cx="32" cy="38" r="14" fill="#1565c0" stroke="#90caf9" stroke-width="2"/><path d="M18 12 L32 38 L46 12" stroke="#ffd700" stroke-width="2" fill="none"/></svg>`,
+    ring: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="18" fill="none" stroke="#ffd700" stroke-width="6"/><polygon points="32,8 40,20 24,20" fill="#00e676"/></svg>`,
+    bless: `<svg viewBox="0 0 64 64"><polygon points="32,4 58,20 48,58 16,58 6,20" fill="#00d2ff" stroke="#ffffff" stroke-width="1.5"/><polygon points="32,12 46,24 40,48 24,48 18,24" fill="#74b9ff"/></svg>`,
+    soul:  `<svg viewBox="0 0 64 64"><path d="M32 4 C50 20 58 36 48 54 C40 62 24 62 16 54 C6 36 14 20 32 4 Z" fill="#e056fd" stroke="#fff" stroke-width="1.5"/></svg>`,
+    chaos: `<svg viewBox="0 0 64 64"><polygon points="32,4 60,32 32,60 4,32" fill="#ff9f43" stroke="#fff" stroke-width="1.5"/><circle cx="32" cy="32" r="8" fill="#ee5253"/></svg>`
+};
+
+// 经典音效合成器 (Web Audio API: 零音频文件依赖)
+const AudioEngine = {
+    ctx: null,
+    init() {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    },
+    playDing() { // 经典宝石掉落叮声
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2489.02, this.ctx.currentTime); // D#7
+        gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 1.2);
+    },
+    playSuccess() {
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1046.50, this.ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.5);
+    }
+};
+
+// 7大经典地图流转
+const MAPS = [
+    { id: 1, name: "勇者大陆", reqLvl: 1,   monsters: [{ name: "蜘蛛", hp: 70, atk: 12, def: 2, exp: 20, zen: 25 }, { name: "幼龙", hp: 140, atk: 22, def: 6, exp: 42, zen: 55 }] },
+    { id: 2, name: "仙踪林",   reqLvl: 20,  monsters: [{ name: "哥布林", hp: 320, atk: 48, def: 14, exp: 95, zen: 130 }, { name: "石巨人", hp: 580, atk: 85, def: 25, exp: 180, zen: 220 }] },
+    { id: 3, name: "冰风谷",   reqLvl: 50,  monsters: [{ name: "雪人王", hp: 1200, atk: 160, def: 55, exp: 420, zen: 500 }, { name: "冰后(Boss)", hp: 4200, atk: 280, def: 95, exp: 1600, zen: 2000 }] },
+    { id: 4, name: "地下城",   reqLvl: 90,  monsters: [{ name: "毒牛怪", hp: 2800, atk: 320, def: 110, exp: 1100, zen: 1400 }, { name: "戈登(Boss)", hp: 9500, atk: 520, def: 180, exp: 4200, zen: 5500 }] },
+    { id: 5, name: "失落之塔", reqLvl: 130, monsters: [{ name: "死神骑士", hp: 8000, atk: 680, def: 240, exp: 3800, zen: 4800 }, { name: "魔王巴洛克", hp: 28000, atk: 1100, def: 420, exp: 14000, zen: 18000 }] },
+    { id: 6, name: "亚特兰蒂斯",reqLvl: 180,monsters: [{ name: "巫师王", hp: 22000, atk: 1450, def: 520, exp: 11000, zen: 13500 }, { name: "海魔希特拉", hp: 72000, atk: 2200, def: 780, exp: 38000, zen: 45000 }] },
+    { id: 7, name: "天空之城", reqLvl: 240, monsters: [{ name: "阿戈斯", hp: 65000, atk: 2400, def: 900, exp: 32000, zen: 40000 }, { name: "天魔菲尼斯", hp: 240000, atk: 4500, def: 1450, exp: 120000, zen: 150000 }] }
 ];
-const slots=[["weapon","武器"],["helm","头盔"],["armor","铠甲"],["shield","盾牌"],["boots","靴子"],["ring","戒指"]];
-let state=JSON.parse(localStorage.getItem("muIdleSave")||"null")||{level:1,xp:0,gold:0,kills:0,drops:0,bag:[],equip:{},auto:true};
-let mobIndex=0,mob={hp:35,max:35},tick=null;
-const mobs=[{name:"森林哥布林",lv:1,hp:35,xp:12,gold:4},{name:"荒原野狼",lv:2,hp:55,xp:18,gold:7},{name:"骷髅战士",lv:4,hp:90,xp:30,gold:12},{name:"洞穴巨蝙蝠",lv:6,hp:130,xp:42,gold:18}];
-function stats(){let a=12+state.level*2,d=5+Math.floor(state.level/2);Object.values(state.equip).forEach(x=>{if(x){a+=x.atk||0;d+=x.def||0}});return{a,d}}
-function log(s,cls=""){let el=document.createElement("div");el.className="log "+cls;el.textContent=s;$("feed").append(el);while($("feed").children.length>45)$("feed").firstChild.remove();$("feed").scrollTop=$("feed").scrollHeight}
-function rollDrop(){let pool=gear.filter(g=>Math.random()<g.rate);if(!pool.length)return;let g=pool[Math.floor(Math.random()*pool.length)],quality=Math.random()<.12?"卓越":Math.random()<.32?"精良":"普通",mul=quality==="卓越"?2:quality==="精良"?1.4:1;let item={...g,id:Date.now()+Math.random(),name:quality==="普通"?g.name:quality+g.name,quality,atk:Math.round(g.atk*mul),def:Math.round(g.def*mul)};state.bag.unshift(item);state.drops++;log("获得装备："+item.name+"（"+(item.atk?"攻击 +"+item.atk:"防御 +"+item.def)+"）",quality==="卓越"?"rare":quality==="精良"?"good":"gold");}
-function battle(){if(!state.auto)return;let m=mobs[mobIndex],s=stats();mob.hp-=Math.max(1,s.a-Math.floor(m.lv/2));if(mob.hp<=0){state.kills++;state.xp+=m.xp;state.gold+=m.gold;log("击败 "+m.name+"，获得 "+m.xp+" 经验、"+m.gold+" 金币。","good");if(Math.random()<.32)rollDrop();let need=state.level*100;if(state.xp>=need){state.xp-=need;state.level++;log("等级提升！当前等级 "+state.level+"。","gold")}mob.hp=mob.max=m.hp;}render();}
-function render(){let s=stats(),m=mobs[mobIndex];$("headLevel").textContent="Lv. "+state.level;$("hpText").textContent=(120+state.level*8)+" / "+(120+state.level*8);$("hpBar").style.width="100%";$("atk").textContent=s.a+" - "+(s.a+6);$("def").textContent=s.d;$("expText").textContent=state.xp+" / "+(state.level*100);$("expBar").style.width=Math.min(100,state.xp/(state.level*100)*100)+"%";$("gold").textContent=state.gold;$("mobName").textContent=m.name;$("mobDesc").textContent="Lv. "+m.lv+" · 普通怪物";$("mobHpText").textContent=Math.max(0,mob.hp)+" / "+mob.max;$("mobHpBar").style.width=Math.max(0,mob.hp/mob.max*100)+"%";$("mobArt").innerHTML=art("monster","#b58a56");$("autoState").textContent=state.auto?"运行中":"已暂停";$("autoState").className=state.auto?"good":"muted";$("huntToggle").textContent=state.auto?"暂停挂机":"继续挂机";$("sysLevel").textContent=state.level;$("kills").textContent=state.kills;$("drops").textContent=state.drops;
-$("equipGrid").innerHTML=slots.map(([key,label])=>{let x=state.equip[key];return `<div class="slot ${x?"filled":""}">${x?art(x.kind):"＋"}<b>${label}</b><small>${x?x.name:"未装备"}</small></div>`}).join("");$("charStats").innerHTML=[["等级",state.level],["攻击力",s.a+" - "+(s.a+6)],["防御力",s.d],["经验",state.xp+" / "+state.level*100],["金币",state.gold]].map(x=>`<div class="rowline"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
-$("bagCount").textContent=state.bag.length+" / 40";$("emptyBag").classList.toggle("hidden",state.bag.length>0);$("items").innerHTML=state.bag.slice(0,40).map(x=>`<div class="item"><div>${art(x.kind,x.quality==="卓越"?"#e5b85e":x.quality==="精良"?"#9bc58d":"#c6a15a")}</div><strong class="${x.quality==="卓越"?"legendary":x.quality==="精良"?"uncommon":"common"}">${x.name}</strong><small>${x.atk?"攻击 +"+x.atk:"防御 +"+x.def}</small><button class="btn secondary" onclick="equipItem('${x.id}')">装备</button></div>`).join("");}
-function equipItem(id){let i=state.bag.findIndex(x=>String(x.id)===id);if(i<0)return;let x=state.bag.splice(i,1)[0],old=state.equip[x.slot];state.equip[x.slot]=x;if(old)state.bag.unshift(old);log("已装备："+x.name,"gold");render();save()}
-function save(){localStorage.setItem("muIdleSave",JSON.stringify(state))}
-$("huntToggle").onclick=()=>{state.auto=!state.auto;render();save()};$("nextMob").onclick=()=>{mobIndex=(mobIndex+1)%mobs.length;mob={hp:mobs[mobIndex].hp,max:mobs[mobIndex].hp};log("前往新的狩猎目标："+mobs[mobIndex].name);render()};
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));render()});
-$("saveBtn").onclick=()=>{save();log("游戏进度已保存。","good")};$("resetBtn").onclick=()=>{if(confirm("确定重置全部游戏进度吗？此操作无法撤销。")){localStorage.removeItem("muIdleSave");location.reload()}};
-log("欢迎来到勇者大陆。狩猎已经开始。","gold");log("提示：击败怪物有机会获得装备。");render();tick=setInterval(battle,1800);setInterval(save,10000);window.addEventListener("beforeunload",save);
-</script></body></html>
+
+// 经典装备原型库
+const BASE_ITEMS = [
+    { name: "大天使之剑", slot: "weapon_r", atkMin: 60, atkMax: 90, isExc: true, icon: "sword_archangel" },
+    { name: "破坏之剑", slot: "weapon_r", atkMin: 45, atkMax: 70, isExc: true, icon: "sword_destruction" },
+    { name: "龙王之盔", slot: "head", def: 28, isExc: true, icon: "helm_dragon" },
+    { name: "龙王之铠", slot: "armor", def: 55, isExc: true, icon: "armor_dragon" },
+    { name: "龙王之裤", slot: "pants", def: 38, isExc: true, icon: "pants_dragon" },
+    { name: "龙王之护手", slot: "gloves", def: 22, isExc: true, icon: "gloves_dragon" },
+    { name: "龙王之靴", slot: "boots", def: 22, isExc: true, icon: "boots_dragon" },
+    { name: "恶魔之翼", slot: "wings", atkRate: 0.35, def: 48, icon: "wings_devil" },
+    { name: "雷之项链", slot: "pendant", excRate: 10, icon: "pendant" },
+    { name: "毒之戒指", slot: "ring_l", def: 15, hpBonus: 80, icon: "ring" },
+    { name: "祝福宝石", type: "jewel", jewelType: "bless", icon: "bless" },
+    { name: "灵魂宝石", type: "jewel", jewelType: "soul", icon: "soul" },
+    { name: "玛雅之石", type: "jewel", jewelType: "chaos", icon: "chaos" }
+];
+
+const EXC_OPTIONS = [
+    { desc: "卓越一击概率增加 +10%", key: "excRate", val: 10 },
+    { desc: "攻击力增加 +等级/20", key: "levelAtk", val: 1 },
+    { desc: "伤害减少 +4%", key: "dmgReduce", val: 4 },
+    { desc: "最大生命值增加 +80", key: "hpBonus", val: 80 }
+];
+
+/**
+ * 玩家状态与持久化模型
+ */
+let player = {
+    level: 1,
+    exp: 0,
+    maxExp: 100,
+    zen: 10000,
+    hp: 150,
+    baseAtkMin: 12,
+    baseAtkMax: 20,
+    baseDef: 10,
+    cp: 0,
+    equips: {
+        wings: null, pendant: null, ring_l: null, head: null,
+        weapon_r: null, armor: null, shield_l: null,
+        gloves: null, pants: null, boots: null
+    },
+    inventory: new Array(64).fill(null),
+    currentMapId: 1
+};
+
+let curMonster = null;
+let forgeTargetBagIdx = null;
+let forgeJewelBagIdx = null;
+
+// ================= 生命周期初始化 =================
+window.addEventListener('DOMContentLoaded', () => {
+    loadSave();
+    initMaps();
+    initInventoryUI();
+    if (!player.inventory.some(x => x !== null)) {
+        giveStarterKit();
+    }
+    updateStats();
+    spawnMonster();
+    setInterval(combatLoop, 1000);
+    setInterval(saveGame, 5000); // 5秒自动存档
+    setupForge();
+});
+
+function giveStarterKit() {
+    addItemToBag(createItemInstance(BASE_ITEMS[0]));
+    addItemToBag(createItemInstance(BASE_ITEMS[3]));
+    addItemToBag(createItemInstance(BASE_ITEMS[7]));
+    addItemToBag(createItemInstance(BASE_ITEMS[10]));
+    addItemToBag(createItemInstance(BASE_ITEMS[10]));
+    addItemToBag(createItemInstance(BASE_ITEMS[11]));
+}
+
+function createItemInstance(base) {
+    let item = JSON.parse(JSON.stringify(base));
+    item.id = 'itm_' + Math.random().toString(36).substr(2, 9);
+    item.level = 0;
+    item.excOptions = [];
+    if (item.isExc) {
+        let opt = EXC_OPTIONS[Math.floor(Math.random() * EXC_OPTIONS.length)];
+        item.excOptions.push(opt);
+    }
+    return item;
+}
+
+// 1. 地图初始化
+function initMaps() {
+    const list = document.getElementById('map-list');
+    list.innerHTML = '';
+    MAPS.forEach(m => {
+        const btn = document.createElement('button');
+        btn.className = `map-btn ${m.id === player.currentMapId ? 'active' : ''}`;
+        btn.innerText = `${m.name} [Lv.${m.reqLvl}]`;
+        btn.onclick = () => {
+            if (player.level < m.reqLvl) {
+                addLog(`等级不足 Lv.${m.reqLvl}，无法前往 ${m.name}`);
+                return;
+            }
+            player.currentMapId = m.id;
+            document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('current-map-name').innerText = m.name;
+            spawnMonster();
+        };
+        list.appendChild(btn);
+    });
+}
+
+// 2. 背包与纸娃娃网格拖拽
+function initInventoryUI() {
+    const grid = document.getElementById('inventory-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 64; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        cell.dataset.index = i;
+        
+        cell.addEventListener('dragover', (e) => { e.preventDefault(); cell.classList.add('drag-over'); });
+        cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+        cell.addEventListener('drop', (e) => handleDropOnBag(e, i));
+        
+        cell.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            handleBagRightClick(i);
+        });
+
+        grid.appendChild(cell);
+    }
+
+    document.querySelectorAll('.equip-slot').forEach(slot => {
+        slot.addEventListener('dragover', (e) => e.preventDefault());
+        slot.addEventListener('drop', (e) => handleDropOnDoll(e, slot.dataset.slot));
+        slot.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            unequipItem(slot.dataset.slot);
+        });
+    });
+}
+
+function renderInventory() {
+    let used = 0;
+    document.querySelectorAll('.grid-cell').forEach((cell, idx) => {
+        cell.innerHTML = '';
+        const it = player.inventory[idx];
+        if (it) {
+            used++;
+            cell.appendChild(renderItemElement(it, idx, 'bag'));
+        }
+    });
+    document.getElementById('bag-capacity').innerText = `${used}/64`;
+
+    document.querySelectorAll('.equip-slot').forEach(slotEl => {
+        const slotKey = slotEl.dataset.slot;
+        const it = player.equips[slotKey];
+        slotEl.innerHTML = `<span class="slot-label">${getSlotName(slotKey)}</span>`;
+        if (it) {
+            slotEl.classList.add('has-item');
+            slotEl.appendChild(renderItemElement(it, slotKey, 'doll'));
+        } else {
+            slotEl.classList.remove('has-item');
+        }
+    });
+}
+
+function renderItemElement(item, srcKey, srcType) {
+    const wrap = document.createElement('div');
+    wrap.className = `item-icon ${item.isExc ? 'exc' : ''} ${item.level >= 7 ? 'plus-high' : ''}`;
+    wrap.draggable = true;
+    wrap.innerHTML = ICONS[item.icon] || ICONS.sword_archangel;
+
+    if (item.level > 0) {
+        const lvl = document.createElement('span');
+        lvl.className = 'item-level-tag';
+        lvl.innerText = `+${item.level}`;
+        wrap.appendChild(lvl);
+    }
+
+    wrap.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', JSON.stringify({ srcType, srcKey }));
+    });
+
+    wrap.addEventListener('mouseenter', (e) => showTooltip(item, e));
+    wrap.addEventListener('mousemove', (e) => moveTooltip(e));
+    wrap.addEventListener('mouseleave', hideTooltip);
+
+    return wrap;
+}
+
+// 3. 拖拽穿戴与卸下交互
+function handleDropOnDoll(e, targetSlot) {
+    e.preventDefault();
+    const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+    if (data.srcType === 'bag') {
+        equipItem(data.srcKey, targetSlot);
+    }
+}
+
+function handleDropOnBag(e, targetIdx) {
+    e.preventDefault();
+    document.querySelectorAll('.grid-cell').forEach(c => c.classList.remove('drag-over'));
+    const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+    
+    if (data.srcType === 'bag') {
+        const temp = player.inventory[targetIdx];
+        player.inventory[targetIdx] = player.inventory[data.srcKey];
+        player.inventory[data.srcKey] = temp;
+    } else if (data.srcType === 'doll') {
+        if (!player.inventory[targetIdx]) {
+            player.inventory[targetIdx] = player.equips[data.srcKey];
+            player.equips[data.srcKey] = null;
+        }
+    }
+    updateStats();
+    renderInventory();
+}
+
+function equipItem(bagIdx, targetSlot) {
+    const item = player.inventory[bagIdx];
+    if (!item || item.type === 'jewel') return;
+    if (item.slot !== targetSlot) {
+        addLog(`该装备无法穿戴至 ${getSlotName(targetSlot)} 槽位！`);
+        return;
+    }
+
+    const currentEquip = player.equips[targetSlot];
+    player.equips[targetSlot] = item;
+    player.inventory[bagIdx] = currentEquip;
+    
+    updateStats();
+    renderInventory();
+    addLog(`穿戴了 [${item.name} +${item.level}]`);
+}
+
+function unequipItem(slotKey) {
+    const it = player.equips[slotKey];
+    if (!it) return;
+    
+    const emptyIdx = player.inventory.findIndex(x => x === null);
+    if (emptyIdx === -1) {
+        addLog("背包已满，无法卸下！");
+        return;
+    }
+    player.inventory[emptyIdx] = it;
+    player.equips[slotKey] = null;
+    
+    updateStats();
+    renderInventory();
+    addLog(`卸下了 [${it.name}]`);
+}
+
+function handleBagRightClick(idx) {
+    const it = player.inventory[idx];
+    if (!it) return;
+
+    if (it.type === 'jewel') {
+        forgeJewelBagIdx = idx;
+        document.getElementById('forge-jewel').innerHTML = ICONS[it.icon];
+        addLog(`已将宝石 [${it.name}] 放入合成炉`);
+        return;
+    }
+
+    if (it.slot) {
+        // 如果按住 Shift 则是放入强化炉，否则直接穿戴
+        if (forgeTargetBagIdx === null) {
+            forgeTargetBagIdx = idx;
+            document.getElementById('forge-target').innerHTML = ICONS[it.icon];
+            addLog(`已将装备 [${it.name}] 放入合成炉`);
+        } else {
+            equipItem(idx, it.slot);
+        }
+    }
+}
+
+// 4. 锻造强化炉系统 (+0 ~ +15)
+function setupForge() {
+    const btn = document.getElementById('btn-forge');
+    btn.onclick = () => {
+        if (forgeTargetBagIdx === null || !player.inventory[forgeTargetBagIdx]) {
+            addLog("合成炉中缺少目标装备！");
+            return;
+        }
+        if (forgeJewelBagIdx === null || !player.inventory[forgeJewelBagIdx]) {
+            addLog("合成炉中缺少宝石！");
+            return;
+        }
+
+        const equip = player.inventory[forgeTargetBagIdx];
+        const jewel = player.inventory[forgeJewelBagIdx];
+
+        // 强化规则校验
+        if (equip.level < 6 && jewel.jewelType !== 'bless' && jewel.jewelType !== 'soul') {
+            addLog("+0~+5 装备请使用【祝福宝石】强化！");
+            return;
+        }
+
+        // 消耗宝石
+        player.inventory[forgeJewelBagIdx] = null;
+        forgeJewelBagIdx = null;
+        document.getElementById('forge-jewel').innerHTML = '';
+
+        let rate = 1.0;
+        if (equip.level >= 6 && equip.level <= 8) rate = 0.75; // 灵魂宝石
+        if (equip.level >= 9) rate = 0.50; // 玛雅合成
+
+        if (Math.random() <= rate) {
+            equip.level += 1;
+            AudioEngine.playSuccess();
+            addLog(`【锻造成功】极品诞生！${equip.name} 成功升至 +${equip.level}！`, "log-exc");
+        } else {
+            if (equip.level >= 7) {
+                equip.level = 0; // 高级失败重置
+                addLog(`【锻造失败】玛雅之火狂暴！${equip.name} 降至 +0！`, "log-drop");
+            } else {
+                addLog(`【锻造失败】宝石化为灰烬，${equip.name} 等级未变。`);
+            }
+        }
+
+        updateStats();
+        renderInventory();
+    };
+}
+
+// 5. 属性与战斗力计算公式
+function updateStats() {
+    let addAtk = 0;
+    let addDef = 0;
+    let addHp = 0;
+    let excRate = 5;
+
+    Object.values(player.equips).forEach(it => {
+        if (!it) return;
+        const scale = 1 + (it.level * 0.18); // 每强化一级提升 18%
+        if (it.atkMax) addAtk += Math.floor(it.atkMax * scale);
+        if (it.def) addDef += Math.floor(it.def * scale);
+        if (it.excRate) excRate += it.excRate;
+        if (it.hpBonus) addHp += it.hpBonus;
+
+        if (it.excOptions) {
+            it.excOptions.forEach(opt => {
+                if (opt.key === 'excRate') excRate += opt.val;
+                if (opt.key === 'hpBonus') addHp += opt.val;
+            });
+        }
+    });
+
+    const minAtk = player.baseAtkMin + Math.floor(addAtk * 0.65);
+    const maxAtk = player.baseAtkMax + addAtk;
+    const def = player.baseDef + addDef;
+    const maxHp = player.hp + addHp;
+
+    // 综合战力公式
+    player.cp = Math.floor((minAtk * 3 + maxAtk * 4 + def * 5 + maxHp * 0.8) * (1 + excRate / 100));
+
+    document.getElementById('st-level').innerText = player.level;
+    document.getElementById('st-zen').innerText = player.zen.toLocaleString();
+    document.getElementById('st-atk').innerText = `${minAtk} - ${maxAtk}`;
+    document.getElementById('st-def').innerText = def;
+    document.getElementById('st-hp').innerText = maxHp;
+    document.getElementById('st-exc-rate').innerText = `${excRate}%`;
+    document.getElementById('player-cp').innerText = `战力: ${player.cp}`;
+}
+
+// 6. 自动战斗循环与掉落
+function spawnMonster() {
+    const map = MAPS.find(m => m.id === player.currentMapId);
+    const proto = map.monsters[Math.floor(Math.random() * map.monsters.length)];
+    curMonster = {
+        name: proto.name,
+        maxHp: proto.hp,
+        hp: proto.hp,
+        atk: proto.atk,
+        def: proto.def,
+        exp: proto.exp,
+        zen: proto.zen
+    };
+    document.getElementById('bat-monster-name').innerText = curMonster.name;
+    document.getElementById('m-hp-bar').style.width = '100%';
+}
+
+function combatLoop() {
+    if (!curMonster) return;
+
+    let minAtk = player.baseAtkMin;
+    let maxAtk = player.baseAtkMax;
+    Object.values(player.equips).forEach(it => { if (it && it.atkMax) maxAtk += it.atkMax; });
+
+    let rawDmg = Math.floor(Math.random() * (maxAtk - minAtk + 1)) + minAtk;
+    let isExc = Math.random() * 100 < parseInt(document.getElementById('st-exc-rate').innerText);
+    let isDouble = Math.random() < 0.08; // 8% 几率触发双倍攻击
+
+    let finalDmg = Math.max(1, rawDmg - curMonster.def);
+    let dmgType = 'dmg-normal';
+
+    if (isExc) {
+        finalDmg = Math.floor(maxAtk * 1.35);
+        dmgType = 'dmg-exc';
+    }
+    if (isDouble) {
+        finalDmg *= 2;
+        dmgType = 'dmg-double';
+    }
+
+    curMonster.hp -= finalDmg;
+    showDamageText(finalDmg, dmgType, 'monster-fighter');
+
+    const pct = Math.max(0, (curMonster.hp / curMonster.maxHp) * 100);
+    document.getElementById('m-hp-bar').style.width = `${pct}%`;
+
+    if (curMonster.hp <= 0) {
+        player.zen += curMonster.zen;
+        player.exp += curMonster.exp;
+        addLog(`击杀 [${curMonster.name}]，获得金币 +${curMonster.zen}，经验 +${curMonster.exp}`);
+
+        checkDrop();
+
+        if (player.exp >= player.maxExp) {
+            player.level++;
+            player.exp -= player.maxExp;
+            player.maxExp = Math.floor(player.maxExp * 1.45);
+            player.baseAtkMin += 4;
+            player.baseAtkMax += 6;
+            player.baseDef += 3;
+            player.hp += 25;
+            addLog(`【角色升级】升至 Lv.${player.level}！`, 'log-exc');
+        }
+
+        updateStats();
+        spawnMonster();
+    }
+}
+
+function checkDrop() {
+    const roll = Math.random();
+    if (roll < 0.12) {
+        // 宝石掉落（叮！）
+        const jewelBase = BASE_ITEMS[10 + Math.floor(Math.random() * 3)];
+        const it = createItemInstance(jewelBase);
+        if (addItemToBag(it)) {
+            AudioEngine.playDing();
+            addLog(`【叮~ 卓越掉落】闪烁的光芒！掉落了 [${it.name}]！`, 'log-jewel');
+        }
+    } else if (roll < 0.30) {
+        // 装备掉落
+        const equipPool = BASE_ITEMS.filter(x => x.type !== 'jewel');
+        const eqBase = equipPool[Math.floor(Math.random() * equipPool.length)];
+        const eqItem = createItemInstance(eqBase);
+        if (addItemToBag(eqItem)) {
+            addLog(`【掉落】捡拾了装备 [${eqItem.name}]`, eqItem.isExc ? 'log-exc' : 'log-drop');
+        }
+    }
+}
+
+function showDamageText(dmg, type, containerId) {
+    const el = document.getElementById(containerId);
+    const num = document.createElement('div');
+    num.className = `damage-number ${type}`;
+    num.innerText = dmg;
+    num.style.left = `${10 + Math.random() * 40}px`;
+    num.style.top = `-10px`;
+    el.appendChild(num);
+    setTimeout(() => num.remove(), 850);
+}
+
+// 辅助工具方法
+function addItemToBag(it) {
+    const idx = player.inventory.findIndex(x => x === null);
+    if (idx === -1) return false;
+    player.inventory[idx] = it;
+    renderInventory();
+    return true;
+}
+
+function addLog(msg, cssClass = '') {
+    const box = document.getElementById('game-logs');
+    const line = document.createElement('div');
+    line.className = cssClass;
+    line.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    box.prepend(line);
+    if (box.children.length > 35) box.lastChild.remove();
+}
+
+function getSlotName(s) {
+    const map = {
+        wings: "翅膀", pendant: "项链", ring_l: "戒指", head: "头盔",
+        weapon_r: "主手武器", armor: "铠甲", shield_l: "副手/盾",
+        gloves: "护手", pants: "护腿", boots: "鞋子"
+    };
+    return map[s] || s;
+}
+
+// Tooltip 浮窗
+const tt = document.getElementById('tooltip');
+function showTooltip(it, e) {
+    tt.style.display = 'block';
+    let html = `<div class="tt-name ${it.isExc ? 'tt-exc' : 'tt-normal'}">${it.name} ${it.level > 0 ? '+'+it.level : ''}</div>`;
+    if (it.atkMax) html += `<div class="tt-stat">物理攻击力: ${it.atkMin} ~ ${it.atkMax}</div>`;
+    if (it.def) html += `<div class="tt-stat">物理防御力: +${it.def}</div>`;
+    if (it.excOptions && it.excOptions.length > 0) {
+        html += `<div style="border-top:1px dashed #333; margin:4px 0;"></div>`;
+        it.excOptions.forEach(o => {
+            html += `<div class="tt-exc-opt">✨ ${o.desc}</div>`;
+        });
+    }
+    tt.innerHTML = html;
+    moveTooltip(e);
+}
+function moveTooltip(e) {
+    tt.style.left = `${e.pageX + 14}px`;
+    tt.style.top = `${e.pageY + 14}px`;
+}
+function hideTooltip() { tt.style.display = 'none'; }
+
+// 存档系统
+function saveGame() {
+    localStorage.setItem('MU_IDLE_REMASTERED_SAVE', JSON.stringify(player));
+}
+function loadSave() {
+    const str = localStorage.getItem('MU_IDLE_REMASTERED_SAVE');
+    if (str) {
+        try {
+            const data = JSON.parse(str);
+            player = Object.assign(player, data);
+        } catch (e) { console.error("读取存档失败", e); }
+    }
+}
+</script>
+</body>
+</html>
