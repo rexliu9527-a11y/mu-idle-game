@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="奇迹MU放置版" />
-  <title>奇迹MU：经典怀旧放置版 (聚怪 · AOE · v13.24六地图六阶装备·精确轮廓完整裁剪)</title>
+  <title>奇迹MU：经典怀旧放置版 (聚怪 · AOE · v13.25六地图六阶装备·强化视觉重制·精确轮廓完整裁剪)</title>
   <style>
     :root {
       --bg-dark: #090807; --panel-bg: #14110f; --panel-bg-2: #1d1814;
@@ -380,7 +380,7 @@
   .item-art-exc{filter:drop-shadow(0 0 5px rgba(77,255,155,.7)) drop-shadow(0 2px 3px rgba(0,0,0,.8))}
 
 
-  /* v13.24: six-map / six-tier equipment identity */
+  /* v13.25: six-map / six-tier equipment identity */
   .item-slot.tier-1{border-color:#75634d;background:radial-gradient(circle,#30271e,#0d0b09)}
   .item-slot.tier-2{border-color:#4b91c9;background:radial-gradient(circle,#182d43,#090d14)}
   .item-slot.tier-3{border-color:#9860bf;background:radial-gradient(circle,#2b183d,#0d0912)}
@@ -393,6 +393,80 @@
   .tier-4{filter:drop-shadow(0 0 5px rgba(255,85,42,.4)) drop-shadow(0 2px 3px rgba(0,0,0,.8))}
   .tier-5{filter:drop-shadow(0 0 5px rgba(54,222,235,.4)) drop-shadow(0 2px 3px rgba(0,0,0,.8))}
   .tier-6{filter:drop-shadow(0 0 7px rgba(255,205,78,.62)) drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+
+
+/* v13.25：MU风格强化视觉重制——保留原强化数值与成功率逻辑 */
+.item-slot.glow-low{
+  border-color:#c99a4b;
+  background:radial-gradient(ellipse at 50% 52%,rgba(192,137,48,.18),rgba(18,14,10,.96) 72%);
+  box-shadow:0 0 0 1px rgba(255,215,130,.12),0 0 9px rgba(202,151,67,.25),inset 0 0 13px rgba(255,202,103,.10);
+}
+.item-slot.glow-low .slot-fx-inner{
+  background:radial-gradient(ellipse at 50% 58%,rgba(255,207,111,.19),rgba(160,104,35,.06) 48%,transparent 76%);
+}
+.item-slot.glow-low .item-art{filter:drop-shadow(0 0 3px rgba(255,196,91,.28)) drop-shadow(0 2px 3px rgba(0,0,0,.8));}
+.item-slot.glow-mid{
+  border-color:#65cfe1;
+  background:radial-gradient(ellipse at 50% 52%,rgba(44,174,203,.20),rgba(12,17,20,.97) 72%);
+  box-shadow:0 0 0 1px rgba(143,238,255,.14),0 0 12px rgba(54,196,225,.38),inset 0 0 15px rgba(91,224,245,.13);
+}
+.item-slot.glow-mid .slot-fx-inner{
+  background:radial-gradient(ellipse at 50% 65%,rgba(79,220,244,.22),rgba(30,139,174,.07) 52%,transparent 78%);
+}
+.item-slot.glow-mid .slot-fx-sweep{
+  opacity:.7;background:linear-gradient(105deg,transparent 34%,rgba(117,236,255,.08) 43%,rgba(220,252,255,.78) 50%,rgba(91,219,255,.12) 57%,transparent 68%);
+  animation:fxSweepMid 2.7s ease-in-out infinite;
+}
+.item-slot.glow-mid .item-art{filter:drop-shadow(0 0 5px rgba(77,224,255,.46)) drop-shadow(0 2px 3px rgba(0,0,0,.8));}
+.item-slot.glow-high{
+  border-color:#e4a34e;
+  background:radial-gradient(ellipse at 50% 58%,rgba(204,93,25,.22),rgba(22,14,9,.97) 72%);
+  box-shadow:0 0 0 1px rgba(255,205,112,.18),0 0 14px rgba(231,121,39,.42),inset 0 0 16px rgba(255,164,55,.15);
+}
+.item-slot.glow-high .slot-fx-inner{
+  background:radial-gradient(ellipse at 50% 78%,rgba(255,126,35,.24),rgba(235,178,66,.08) 48%,transparent 78%);
+}
+.item-slot.glow-high .slot-fx-sweep{
+  opacity:.82;background:linear-gradient(105deg,transparent 31%,rgba(255,151,55,.10) 42%,rgba(255,239,183,.88) 50%,rgba(255,142,35,.14) 58%,transparent 70%);
+  animation:fxSweepMid 2.1s ease-in-out infinite;
+}
+.item-slot.glow-high .slot-fx-spark{background:#ffe1a0;box-shadow:0 0 6px #ff9a36,0 0 12px rgba(255,177,61,.8);}
+.item-slot.glow-high .item-art{filter:drop-shadow(0 0 6px rgba(255,143,45,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.8));}
+.item-slot.glow-god{
+  border-color:#ad8be9;
+  background:radial-gradient(ellipse at 50% 52%,rgba(114,68,176,.22),rgba(16,12,23,.97) 72%);
+  box-shadow:0 0 0 1px rgba(208,180,255,.17),0 0 15px rgba(151,103,220,.43),inset 0 0 17px rgba(164,119,235,.16);
+}
+.item-slot.glow-god .slot-fx-inner{
+  background:radial-gradient(ellipse at 50% 58%,rgba(167,125,255,.24),rgba(64,153,220,.08) 52%,transparent 80%);
+}
+.item-slot.glow-god .slot-fx-sweep{
+  opacity:.86;background:linear-gradient(105deg,transparent 27%,rgba(162,117,255,.12) 40%,rgba(240,225,255,.92) 50%,rgba(102,220,255,.15) 59%,transparent 73%);
+  animation:fxSweepFast 2.0s ease-in-out infinite;
+}
+.item-slot.glow-god .slot-fx-spark{background:#e6d8ff;box-shadow:0 0 7px #a78bfa,0 0 13px #55d9ff;}
+.item-slot.glow-god .item-art{filter:drop-shadow(0 0 7px rgba(175,130,255,.62)) drop-shadow(0 0 3px rgba(87,214,255,.28)) drop-shadow(0 2px 3px rgba(0,0,0,.8));}
+.item-slot.glow-prismatic{
+  border-color:#f1d58a;
+  background:radial-gradient(ellipse at 50% 50%,rgba(173,123,55,.24),rgba(20,14,17,.97) 72%);
+  box-shadow:0 0 0 1px rgba(255,231,170,.22),0 0 13px rgba(255,194,83,.48),0 0 24px rgba(105,203,226,.18),inset 0 0 18px rgba(255,224,150,.17);
+  animation:fxSlotPrismBorder 5.5s linear infinite;
+}
+.item-slot.glow-prismatic .slot-fx-inner{
+  background:radial-gradient(ellipse at 50% 52%,rgba(255,229,159,.22),rgba(165,116,194,.10) 48%,rgba(71,191,209,.08) 70%,transparent 84%);
+}
+.item-slot.glow-prismatic .slot-fx-sweep{
+  opacity:.9;background:linear-gradient(105deg,transparent 20%,rgba(255,174,92,.10) 33%,rgba(255,249,218,.94) 49%,rgba(126,228,255,.24) 57%,rgba(196,142,255,.10) 67%,transparent 82%);
+  animation:fxSweepPrism 2.25s ease-in-out infinite;
+}
+.item-slot.glow-prismatic .slot-fx-spark{background:#fff7d7;box-shadow:0 0 8px #ffe39a,0 0 14px #9deaff,0 0 18px rgba(194,145,255,.7);}
+.item-slot.glow-prismatic .item-art{filter:drop-shadow(0 0 8px rgba(255,207,104,.65)) drop-shadow(0 0 4px rgba(103,220,255,.34)) drop-shadow(0 2px 3px rgba(0,0,0,.8));}
+/* 强化光效不盖住装备主体，背包格子与穿戴格子采用同一套光效 */
+.item-slot .item-art{position:relative;z-index:2;}
+.item-slot .item-mini-name,.item-slot .item-lvl-badge,.item-slot .item-luck-dot{z-index:4;}
+@media (prefers-reduced-motion:reduce){
+ .item-slot.glow-prismatic,.item-slot.glow-mid .slot-fx-sweep,.item-slot.glow-high .slot-fx-sweep,.item-slot.glow-god .slot-fx-sweep,.item-slot.glow-prismatic .slot-fx-sweep{animation:none!important;}
+}
 
 </style>
 </head>
