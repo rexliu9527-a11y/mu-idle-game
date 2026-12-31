@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="奇迹MU放置版" />
+  <title>奇迹MU：经典怀旧放置版 (聚怪 · AOE · v13.17项链掉落+重置含神兽次数)</title>
+  <style>
+    :root {
+      --bg-dark: #090807; --panel-bg: #14110f; --panel-bg-2: #1d1814;
+      --gold: #d4a64a; --gold-dim: #7c5f28; --gold-bright: #f7d982;
+      --text-main: #e8dcc8; --text-muted: #9a8d78; --exc-green: #22e568;
+      --luck-blue: #58b4ff; --opt-amber: #ffbe55; --danger: #e05252; --border: 1px solid #5e4720;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%; height: 100%;
+      background: radial-gradient(circle at top, #1c1610 0%, #090807 65%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px; overflow: hidden;
+    }
+    .app {
+      display: flex; flex-direction: column; height: 100%; max-height: 100dvh; max-width: 720px; margin: 0 auto;
+      background: linear-gradient(180deg, rgba(20,17,15,0.96), rgba(9,8,7,0.98));
+      border-left: 1px solid #2e2416; border-right: 1px solid #2e2416;
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+      position: relative; z-index: 1;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; padding: 7px 9px;
+      background: linear-gradient(180deg, #271f17, #16120e); border-bottom: 1px solid var(--gold-dim); gap: 6px; flex-shrink: 0;
+    }
+    .hero-info { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 74px; }
+    .hero-badge {
+      width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--gold);
+      background: radial-gradient(circle, #3d2c15, #120d08); display: grid; place-items: center;
+      font-weight: 800; font-size: 14px; color: var(--gold-bright); flex-shrink: 0;
+    }
+    .hero-meta { display: flex; flex-direction: column; gap: 1px; }
+    .hero-lv { font-weight: 800; font-size: 13.5px; color: var(--gold-bright); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hero-sub { font-size: 10px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .currencies { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 3px; justify-content: flex-end; font-size: 10px; font-variant-numeric: tabular-nums; flex: 1; min-width: 0; scrollbar-width: none; }
+    .currencies::-webkit-scrollbar { display: none; }
+    .cur-pill { padding: 2px 5px; border-radius: 4px; background: #0d0b09; border: 1px solid #40321b; color: var(--text-main); white-space: nowrap; }
+    .cur-pill b { color: var(--gold-bright); }
+    .cur-bless b { color: #ff8df0; } .cur-soul b { color: #7ac8ff; } .cur-chaos b { color: #ffd95a; } .cur-life b { color: #ff7a9e; }
+    .main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px 10px; }
+    .tab-panel { display: none; } .tab-panel.active { display: block; }
+    .card {
+      background: linear-gradient(180deg, rgba(29,24,20,0.96), rgba(18,15,12,0.96));
+      border: var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px;
+      box-shadow: inset 0 1px 0 rgba(255,215,130,0.08); position: relative;
+    }
+    .banner-drop {
+      display: none; margin-bottom: 8px; padding: 7px 10px; border-radius: 6px;
+      border: 1px solid #35d46e; background: linear-gradient(90deg, rgba(22,82,45,0.92), rgba(58,41,14,0.92));
+      color: #d6ffe6; font-weight: 700; font-size: 12px; text-align: center;
+    }
+    .banner-drop.show { display: block; }
+    .card-title { font-weight: 700; color: var(--gold-bright); font-size: 13px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .feedback-bar { margin-top: 8px; padding: 6px 8px; border-radius: 5px; background: #0c0a08; border: 1px solid #46371e; font-size: 11.5px; color: #d8c8aa; }
+    .feedback-bar.ok { border-color: #2f8a4c; color: #9bffbe; }
+    .feedback-bar.warn { border-color: #8f3939; color: #ffb3b3; }
+    .map-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    select, button, input[type="text"], textarea { font-family: inherit; font-size: 12px; background: #120f0c; color: var(--text-main); border: 1px solid var(--gold-dim); border-radius: 5px; padding: 5px 8px; }
+    button { background: linear-gradient(180deg, #3a2d18, #21190e); color: var(--gold-bright); font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-danger { background: linear-gradient(180deg, #542222, #2c1010); border-color: #8f3939; color: #ffb3b3; }
+    .btn-green { background: linear-gradient(180deg, #1b4d2b, #0f2c18); border-color: #2f8a4c; color: #9bffbe; }
+    .btn-blue { background: linear-gradient(180deg, #1d3c5c, #0f2236); border-color: #366da3; color: #a7d6ff; }
+    .btn-boss { background: linear-gradient(180deg, #6b2b14, #361208); border-color: #c96832; color: #ffd4b8; }
+    .btn-sm { padding: 4px 7px; font-size: 11px; }
+    .battle-stage { display: grid; grid-template-columns: 96px 26px 1fr; gap: 8px; align-items: center; text-align: center; padding: 10px 4px; position: relative; overflow: hidden; }
+    .unit-box { background: rgba(8,7,6,0.78); border: 1px solid #3a2d19; border-radius: 6px; padding: 8px 6px; position: relative; }
+    .unit-box.hit-shake { animation: hitShake 0.22s ease; }
+    .battle-stage.aoe-shake-dk { animation: aoeHeavyShake 0.34s ease; }
+    @keyframes hitShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    @keyframes aoeHeavyShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-5px,2px); } 45% { transform: translate(5px,-2px); } 70% { transform: translate(-3px,-1px); } }
+    .unit-name { font-weight: 700; color: var(--gold-bright); margin-bottom: 4px; font-size: 12px; }
+    .bar-wrap { height: 10px; background: #1d1915; border: 1px solid #4a3a22; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.18s linear; }
+    .hp-fill { background: linear-gradient(90deg, #8b1313, #e53935); }
+    .mp-fill { background: linear-gradient(90deg, #1565c0, #4fc3f7); }
+    .boss-fill { background: linear-gradient(90deg, #b86a11, #ffb74d); }
+    .vs { color: var(--gold); font-weight: 800; font-size: 13px; }
+    .mob-pack-wrap { background: rgba(8,7,6,0.68); border: 1px solid #3a2d19; border-radius: 6px; padding: 6px; }
+    .mob-pack-head { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: var(--text-muted); margin-bottom: 5px; }
+    .mob-pack-head b { color: var(--gold-bright); }
+    .mob-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .mob-cell { background: #13100d; border: 1px solid #382b18; border-radius: 5px; padding: 4px 5px; text-align: left; }
+    .mob-cell.is-lead { border-color: var(--gold); box-shadow: inset 0 0 8px rgba(212,166,74,0.22); }
+    .mob-cell.is-boss { border-color: #c96832; background: #1b100b; }
+    .mob-cell-name { font-size: 10.5px; font-weight: 700; color: #eadcc4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mob-cell.is-boss .mob-cell-name { color: #ffd4b8; }
+    .mob-cell-hp { font-size: 9.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .mob-bar { height: 4px; background: #231d17; border-radius: 2px; overflow: hidden; margin-top: 2px; }
+    .mob-bar-fill { height: 100%; background: linear-gradient(90deg, #8e24aa, #ef5350); }
+    .mob-cell.is-boss .mob-bar-fill { background: linear-gradient(90deg, #d84315, #ffb74d); }
+    .aoe-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+    .aoe-ring-dk { position: absolute; left: var(--fx-x, 66%); top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; border: 4px solid rgba(255,228,148,0.95); box-shadow: 0 0 22px rgba(255,212,110,0.85), inset 0 0 18px rgba(230,235,255,0.45); animation: dkSlashRing 0.48s ease-out forwards; }
+    @keyframes dkSlashRing { 0% { opacity: 1; transform: scale(0.32) rotate(0deg); } 100% { opacity: 0; transform: scale(1.25) rotate(240deg); } }
+    .aoe-pulse-dw { position: absolute; inset: 0; background: radial-gradient(circle at var(--fx-x, 66%) 50%, rgba(124,58,237,0.42), rgba(30,27,75,0.22) 55%, transparent 80%); animation: dwPulse 0.54s ease-out forwards; }
+    .aoe-arc-dw { position: absolute; left: var(--fx-x, 66%); top: 50%; width: 145px; height: 145px; margin: -72.5px 0 0 -72.5px; border-radius: 50%; border: 2px dashed rgba(167,139,250,0.95); animation: dwArc 0.54s ease-out forwards; }
+    @keyframes dwPulse { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+    @keyframes dwArc { 0% { opacity: 1; transform: scale(0.25); } 100% { opacity: 0; transform: scale(1.42); } }
+    .aoe-volley-elf { position: absolute; inset: 0; }
+    .arrow-beam { position: absolute; left: 24%; width: 56%; height: 2.5px; background: linear-gradient(90deg, rgba(52,211,153,0.1), rgba(103,232,249,0.98), #fff); box-shadow: 0 0 8px rgba(52,211,153,0.9); transform-origin: left center; animation: elfVolley 0.38s ease-out forwards; }
+    @keyframes elfVolley { 0% { opacity: 1; transform: scaleX(0.25); } 100% { opacity: 0; transform: scaleX(1.08); } }
+    .float-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+    .float-txt { position: absolute; font-weight: 800; font-size: 12.5px; text-shadow: 0 2px 4px #000; animation: floatUp 0.85s ease-out forwards; white-space: nowrap; }
+    .float-dmg { color: #fff4d6; } .float-exc { color: #38ef7d; font-size: 14px; } .float-skill { color: #67d5ff; font-size: 13.5px; } .float-hurt { color: #ff6b6b; }
+    @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); } 35% { opacity: 1; transform: translate(-50%, -14px) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); } }
+    .instance-hud { display: none; margin-top: 6px; padding: 7px 9px; border-radius: 6px; background: linear-gradient(90deg, rgba(66,24,18,0.85), rgba(32,22,12,0.92)); border: 1px solid #d47c3a; font-size: 12px; }
+    .companion-squad { display: none; margin-top: 6px; display: none; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .companion-squad.show { display: grid; }
+    .companion-card { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 6px; background: rgba(16,24,36,0.88); border: 1px solid #3c6b9c; }
+    .companion-badge { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #e6f6ff; background: radial-gradient(circle, #2b6cb0, #10243d); border: 1px solid #63b3ed; flex-shrink: 0; }
+    .companion-meta { flex: 1; min-width: 0; text-align: left; }
+    .companion-name { font-size: 11px; font-weight: 700; color: #cbeaff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .companion-role { font-size: 9.5px; color: #9bc4e2; }
+    .companion-mp { height: 4px; background: #142233; border-radius: 2px; overflow: hidden; margin-top: 3px; }
+    .companion-mp-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width 0.2s; }
+    .instance-hud.show { display: block; }
+    .revive-hud { display: none; margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: linear-gradient(90deg, rgba(110,20,20,0.92), rgba(45,14,14,0.95)); border: 1px solid #ff6b6b; font-size: 12px; color: #ffd6d6; text-align: center; }
+    .revive-hud.show { display: block; }
+    .boss-bar-panel { margin-top: 6px; padding: 6px 8px; background: #0d0a08; border: 1px solid #47321b; border-radius: 6px; }
+    .boss-top-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 3px; }
+    .boss-drops-text { margin-top: 5px; font-size: 11px; color: #c7b597; line-height: 1.4; }
+    .boss-drops-text b { color: #ffd670; }
+    .exp-rate-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 8px; margin-bottom: 6px; border-radius: 5px; background: #0d0a08; border: 1px solid #4b391e; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+    .exp-rate-box b { color: #ffd982; font-size: 12.5px; }
+    .log-box { height: 155px; overflow-y: auto; background: #0a0807; border: 1px solid #3a2d19; border-radius: 6px; padding: 6px 8px; font-size: 11.5px; line-height: 1.48; font-variant-numeric: tabular-nums; }
+    .log-line { margin-bottom: 2px; border-bottom: 1px dashed rgba(255,255,255,0.03); padding-bottom: 1px; }
+    .log-exc { color: var(--exc-green); font-weight: 600; } .log-jewel { color: #ffdf73; font-weight: 700; } .log-sys { color: #8ab4f8; } .log-warn { color: #ff8a80; }
+    .dungeon-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .dungeon-card { background: #0d0a08; border: 1px solid #4a371d; border-radius: 7px; padding: 10px; }
+    .dungeon-meta { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; margin: 4px 0 8px; }
+    .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; }
+    .item-slot { position: relative; aspect-ratio: 1 / 1; background: radial-gradient(circle at center, #251e16, #0d0b09); border: 1px solid #4d3b20; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px; cursor: pointer; overflow: hidden; touch-action: manipulation; }
+    .item-slot.fx-active { overflow: visible; }
+    .item-slot.fx-active .slot-fx-inner { overflow: hidden; }
+    .item-slot .slot-fx-rune {
+      position: absolute; left: 50%; top: 50%; width: 84%; height: 84%; margin: -42% 0 0 -42%;
+      border-radius: 50%; pointer-events: none; opacity: 0; z-index: 0;
+      background:
+        repeating-conic-gradient(from 0deg, rgba(212,166,74,0.22) 0deg 4deg, transparent 4deg 18deg),
+        radial-gradient(circle, transparent 58%, rgba(212,166,74,0.24) 61%, transparent 65%);
+      -webkit-mask-image: radial-gradient(circle, transparent 53%, #000 58%, #000 71%, transparent 76%);
+      mask-image: radial-gradient(circle, transparent 53%, #000 58%, #000 71%, transparent 76%);
+    }
+    .item-slot.fx-active.glow-mid .slot-fx-rune { opacity: 0.48; animation: fxRuneSpin 18s linear infinite; }
+    .item-slot.fx-active.glow-high .slot-fx-rune { opacity: 0.62; animation: fxRuneSpin 13s linear infinite; }
+    .item-slot.fx-active.glow-god .slot-fx-rune { opacity: 0.72; animation: fxRuneSpin 9s linear infinite; }
+    .item-slot.fx-active.glow-prismatic .slot-fx-rune { opacity: 0.85; filter: hue-rotate(0deg); animation: fxRunePrism 6s linear infinite; }
+    @keyframes fxRuneSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes fxRunePrism { from { transform: rotate(0deg) hue-rotate(0deg); } to { transform: rotate(360deg) hue-rotate(360deg); } }
+    .item-slot.fx-active .slot-fx-canvas { inset: -16%; width: 132%; height: 132%; z-index: 3; pointer-events: none; }
+    .equip-slots { overflow: visible; }
+    .equip-slots > div { overflow: visible; }
+    #itemDetailCard { overflow: visible; }
+    .compare-col { position: relative; overflow: visible; }
+    .item-slot .slot-fx-inner {
+      position: absolute;
+      inset: -14%;
+      border-radius: 10px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .item-slot .slot-fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .item-slot.fx-active.glow-prismatic .slot-fx-core {
+      opacity: 1;
+      width: 30px; height: 30px; margin: -15px 0 0 -15px;
+      background: radial-gradient(circle, #ffffff 0%, rgba(255,235,120,0.85) 35%, rgba(0,229,255,0.48) 65%, transparent 85%);
+      animation: fxCorePulse 0.75s ease-in-out infinite alternate;
+    }
+    @keyframes fxCorePulse {
+      0% { transform: scale(0.75); opacity: 0.65; }
+      100% { transform: scale(1.28); opacity: 1; }
+    }
+    .item-slot .slot-fx-sweep {
+      position: absolute;
+      inset: -65%;
+      opacity: 0;
+      transform: translate3d(-120%, -25%, 0) rotate(-32deg);
+      will-change: transform, opacity;
+    }
+    .item-slot .slot-fx-sparks {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .item-slot .slot-fx-spark {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform, opacity;
+    }
+    .item-slot.is-exc .slot-fx-inner {
+      box-shadow: inset 0 0 8px rgba(34, 229, 104, 0.16);
+    }
+    .item-slot .slot-fx-ring,
+    .item-slot .slot-fx-ring.r1,
+    .item-slot .slot-fx-ring.r2 {
+      display: none !important;
+      opacity: 0 !important;
+    }
+    /* 强化美学五阶（+1~+6 铜金微芒 / +7~+9 极光青刃 / +10~+12 烈焰熔金 / +13~+14 紫电神辉 / +15 棱镜超载） */
+    .item-slot.glow-low {
+      border-color: #d6a449;
+      box-shadow: 0 0 8px rgba(214, 164, 73, 0.35), inset 0 0 6px rgba(255, 214, 120, 0.14);
+    }
+    .item-slot.glow-low .slot-fx-inner {
+      background: radial-gradient(circle at 50% 55%, rgba(255, 212, 118, 0.22), transparent 72%);
+    }
+    .item-slot.glow-mid {
+      border-color: #38f2ff;
+      box-shadow: 0 0 14px rgba(56, 242, 255, 0.62), 0 0 26px rgba(14, 165, 233, 0.32), inset 0 0 10px rgba(165, 243, 252, 0.26);
+    }
+    .item-slot.glow-mid .slot-fx-inner {
+      background: radial-gradient(circle at 50% 50%, rgba(56, 242, 255, 0.34), rgba(14, 165, 233, 0.14) 64%, transparent 86%);
+    }
+    .item-slot.glow-mid .slot-fx-sweep {
+      opacity: 0.95;
+      background: linear-gradient(90deg, transparent 28%, rgba(56, 242, 255, 0.22) 42%, rgba(224, 252, 255, 0.92) 50%, rgba(56, 242, 255, 0.22) 58%, transparent 72%);
+      animation: fxSweepMid 1.85s ease-in-out infinite;
+    }
+    .item-slot.glow-high {
+      border-color: #ff9d1c;
+      box-shadow: 0 0 16px rgba(255, 140, 0, 0.78), 0 0 32px rgba(255, 214, 70, 0.42), inset 0 0 12px rgba(255, 210, 90, 0.32);
+    }
+    .item-slot.glow-high .slot-fx-inner {
+      background: radial-gradient(circle at 50% 78%, rgba(255, 115, 0, 0.44), rgba(255, 208, 64, 0.18) 58%, transparent 88%);
+    }
+    .item-slot.glow-high .slot-fx-sweep {
+      opacity: 1;
+      background: linear-gradient(90deg, transparent 24%, rgba(255, 120, 0, 0.3) 40%, rgba(255, 245, 175, 0.96) 50%, rgba(255, 120, 0, 0.3) 60%, transparent 76%);
+      animation: fxSweepMid 1.45s ease-in-out infinite;
+    }
+    .item-slot.glow-high .slot-fx-sparks { opacity: 1; }
+    .item-slot.glow-high .slot-fx-spark {
+      width: 3.5px; height: 3.5px; background: #ffe066; box-shadow: 0 0 8px #ff6d00, 0 0 14px #ffab00;
+      animation: fxSparkRise 1.25s linear infinite;
+    }
+    .item-slot.glow-god {
+      border-color: #f0abfc;
+      box-shadow: 0 0 18px rgba(217, 70, 239, 0.85), 0 0 36px rgba(34, 211, 238, 0.52), inset 0 0 14px rgba(245, 208, 254, 0.36);
+    }
+    .item-slot.glow-god .slot-fx-inner {
+      background: radial-gradient(circle at 50% 50%, rgba(217, 70, 239, 0.38), rgba(34, 211, 238, 0.2) 64%, transparent 90%);
+    }
+    .item-slot.glow-god .slot-fx-sweep {
+      opacity: 1;
+      background: linear-gradient(90deg, transparent 20%, rgba(217, 70, 239, 0.36) 36%, rgba(103, 232, 249, 0.95) 50%, rgba(255, 255, 255, 0.98) 55%, transparent 74%);
+      animation: fxSweepFast 1.15s ease-in-out infinite;
+    }
+    .item-slot.glow-god .slot-fx-sparks { opacity: 1; }
+    .item-slot.glow-god .slot-fx-spark {
+      width: 4px; height: 4px; background: #a5f3fc; box-shadow: 0 0 9px #e879f9, 0 0 16px #22d3ee;
+      animation: fxSparkArc 1.0s ease-in-out infinite;
+    }
+    .item-slot.glow-prismatic {
+      border-color: #fff6b3;
+      box-shadow: 0 0 20px rgba(255, 230, 110, 0.95), 0 0 38px rgba(255, 56, 140, 0.65), 0 0 54px rgba(0, 229, 255, 0.52), inset 0 0 16px rgba(255, 255, 255, 0.42);
+      animation: fxSlotPrismBorder 2.4s linear infinite;
+    }
+    .item-slot.glow-prismatic .slot-fx-inner {
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.32), rgba(255, 56, 140, 0.25) 54%, rgba(0, 229, 255, 0.22) 86%);
+    }
+    .item-slot.glow-prismatic .slot-fx-sweep {
+      opacity: 1;
+      background: linear-gradient(90deg, transparent 14%, rgba(255, 59, 92, 0.58) 28%, rgba(255, 230, 0, 0.92) 42%, rgba(34, 255, 136, 0.92) 52%, rgba(0, 229, 255, 0.96) 63%, rgba(232, 121, 249, 0.72) 76%, transparent 90%);
+      animation: fxSweepPrism 1.05s linear infinite;
+    }
+    .item-slot.glow-prismatic .slot-fx-sparks { opacity: 1; }
+    .item-slot.glow-prismatic .slot-fx-spark {
+      width: 4.5px; height: 4.5px; background: #ffffff; box-shadow: 0 0 10px #ffe600, 0 0 18px #ff3b8c, 0 0 24px #00e5ff;
+      animation: fxSparkStar 0.85s ease-in-out infinite alternate;
+    }
+    @keyframes fxSlotPrismBorder {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+    /* 选中态：外框锐利高亮 + 四角锁定准星，与框内流光明确分离 */
+    .item-slot.selected {
+      border-color: var(--gold-bright) !important;
+      outline: 2px solid rgba(255, 232, 155, 0.92);
+      outline-offset: 1px;
+      transform: scale(1.02);
+      box-shadow: 0 0 10px rgba(247, 217, 130, 0.55);
+      z-index: 4;
+    }
+    .item-slot.selected::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border: 1px dashed rgba(255, 245, 195, 0.72);
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .item-slot.multi-checked { border-color: #ff6b6b !important; box-shadow: inset 0 0 12px rgba(255,80,80,0.35), 0 0 6px rgba(255,100,100,0.45); }
+    .item-check-badge { position: absolute; bottom: 16px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: #e05252; color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; border: 1px solid #ffd4d4; pointer-events: none; z-index: 3; }
+    .item-slot.is-exc { border-color: #1fa850; }
+    .item-svg { position: relative; z-index: 2; width: 50px; height: 50px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.85)); }
+    .item-lvl-badge { position: absolute; top: 2px; left: 3px; font-size: 10px; font-weight: 800; color: #ffe082; text-shadow: 0 1px 2px #000; pointer-events: none; z-index: 2; }
+    .item-luck-dot { position: absolute; top: 2px; right: 3px; font-size: 9px; font-weight: 700; color: var(--luck-blue); text-shadow: 0 1px 2px #000; pointer-events: none; z-index: 2; }
+    .item-mini-name { font-size: 9px; color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: center; margin-top: 1px; pointer-events: none; }
+    .item-slot.is-exc .item-mini-name { color: var(--exc-green); }
+    .bag-pager { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .bag-page-btns { display: flex; gap: 4px; align-items: center; }
+    .multi-toolbar { display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; background: #1a1210; border: 1px solid #6b3328; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; }
+    .multi-toolbar.show { display: flex; }
+    .equip-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .sheep-track { display: none; position: relative; height: 54px; margin: 6px 0; border-radius: 8px; overflow: hidden; background: linear-gradient(90deg, #3b0d0d, #5c1914 50%, #3b0d0d); border: 1px solid #d4a64a; }
+    .sheep-track.show { display: block; }
+    .sheep-runner { position: absolute; top: 3px; left: 0; width: 64px; height: 48px; animation: sheepRunX 4.6s linear infinite alternate; will-change: transform; }
+    .sheep-runner.hit { filter: drop-shadow(0 0 8px #ff5252) brightness(1.35); }
+    .sheep-runner.enrage { filter: drop-shadow(0 0 14px #ff2a2a) saturate(1.8) contrast(1.2); }
+    .sheep-shield-ring {
+      display: none; position: absolute; left: 50%; top: 50%; width: 74px; height: 58px;
+      margin: -29px 0 0 -37px; border-radius: 50%; pointer-events: none; z-index: 3;
+      border: 2.5px solid #ffd54f;
+      box-shadow: 0 0 14px rgba(255,213,79,0.9), inset 0 0 12px rgba(255,235,130,0.55);
+      background: radial-gradient(circle, rgba(255,224,102,0.12) 45%, rgba(255,193,7,0.34) 100%);
+      animation: sheepShieldSpin 1.8s linear infinite;
+    }
+    .sheep-runner.shielded .sheep-shield-ring { display: block; }
+    @keyframes sheepShieldSpin {
+      0% { transform: scale(0.96) rotate(0deg); opacity: 0.85; }
+      50% { transform: scale(1.06) rotate(180deg); opacity: 1; }
+      100% { transform: scale(0.96) rotate(360deg); opacity: 0.85; }
+    }
+    .sheep-bob { animation: sheepBobY 0.42s ease-in-out infinite alternate; transform-origin: center bottom; }
+    @keyframes sheepRunX { 0% { left: 4%; transform: scaleX(1); } 49.9% { left: calc(96% - 64px); transform: scaleX(1); } 50% { left: calc(96% - 64px); transform: scaleX(-1); } 100% { left: 4%; transform: scaleX(-1); } }
+    @keyframes sheepBobY { 0% { transform: translateY(0px); } 100% { transform: translateY(-5px); } }
+    .set-box { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #0e0c09; border: 1px solid #4e3b1e; font-size: 11px; line-height: 1.5; }
+    .set-on { color: #38ef7d; font-weight: 700; }
+    .set-off { color: #7f735f; }
+    .slot-label { font-size: 10px; color: var(--text-muted); text-align: center; margin-top: 2px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; background: #0f0d0a; border: 1px solid #332716; border-radius: 5px; padding: 5px 8px; gap: 4px; }
+    .stat-row b { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+    .stat-btns { display: flex; gap: 3px; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .compare-col { background: #0d0a08; border: 1px solid #3d2f1c; border-radius: 6px; padding: 7px 8px; font-size: 11.5px; line-height: 1.5; }
+    .compare-col.is-selected-col { border-color: var(--gold-bright); }
+    .compare-tag { display: inline-block; font-size: 10px; padding: 1px 5px; border-radius: 3px; margin-bottom: 4px; font-weight: 700; }
+    .tag-bag { background: #3b2d13; color: var(--gold-bright); } .tag-eq { background: #1e2d3b; color: #9ad1ff; }
+    .diff-up { color: #38ef7d; font-weight: 700; margin-left: 3px; } .diff-down { color: #ff6b6b; font-weight: 700; margin-left: 3px; } .diff-eq { color: #9a8d78; font-size: 10.5px; margin-left: 3px; }
+    .footer-hud { background: linear-gradient(180deg, #16120e, #0c0a08); border-top: 1px solid var(--gold-dim); padding: 6px 8px 4px; flex-shrink: 0; }
+    .orbs-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; }
+    .orb { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold-dim); position: relative; overflow: hidden; background: #14100d; display: grid; place-items: center; font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+    .orb-fill { position: absolute; bottom: 0; left: 0; right: 0; transition: height 0.2s; }
+    .orb-hp .orb-fill { background: linear-gradient(180deg, #ef5350, #8b0000); } .orb-mp .orb-fill { background: linear-gradient(180deg, #42a5f5, #0d47a1); }
+    .orb span { position: relative; z-index: 2; }
+    .nav-btns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+    .nav-btn { padding: 7px 1px; font-size: 10.5px; text-align: center; background: #1a1510; border: 1px solid #44351d; border-radius: 5px; color: var(--text-muted); }
+    .nav-btn.active { background: linear-gradient(180deg, #3e2e16, #241a0c); border-color: var(--gold); color: var(--gold-bright); }
+    .exp-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; margin-top: 5px; height: 6px; }
+    .exp-seg { background: #1e1812; border: 1px solid #3c2f1b; overflow: hidden; }
+    .exp-seg-fill { height: 100%; background: linear-gradient(90deg, #b88424, #ffe082); width: 0%; }
+    .detail-box { font-size: 12px; line-height: 1.5; } .detail-exc { color: var(--exc-green); } .detail-luck { color: var(--luck-blue); } .detail-opt { color: var(--opt-amber); font-weight: 600; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .hint { font-size: 11px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="hero-info">
+      <div class="hero-badge" id="uiClassBadge">剑</div>
+      <div class="hero-meta">
+        <div class="hero-lv" id="uiHeroLv">Lv.1</div>
+        <div class="hero-sub" id="uiHeroSub">勇者大陆 · 杀0</div>
+      </div>
+    </div>
+    <div class="currencies">
+      <span class="cur-pill">金 <b id="uiZen">0</b></span>
+      <span class="cur-pill cur-bless">祝 <b id="uiBless">0</b></span>
+      <span class="cur-pill cur-soul">灵 <b id="uiSoul">0</b></span>
+      <span class="cur-pill cur-chaos">玛 <b id="uiChaos">0</b></span>
+      <span class="cur-pill cur-life">生 <b id="uiLife">0</b></span>
+      <span class="cur-pill">精 <b id="uiExcEssence">0</b></span>
+      <span class="cur-pill">碎 <b id="uiArchShard">0</b></span>
+    </div>
+  </div>
+  <div class="main">
+    <div class="banner-drop" id="dropBanner"></div>
+    <section class="tab-panel active" id="tab-battle">
+      <div class="card"><div class="map-row"><select id="mapSelect" style="flex:1"></select><button id="btnToggleSound" class="btn-sm" type="button">音效: 开</button><button id="btnSpeed" class="btn-sm" type="button">速度: 1x</button></div></div>
+      <div class="card" id="battleCard">
+        <div class="instance-hud" id="instanceHud"><div style="display:flex;justify-content:space-between;align-items:center;"><b id="instTitle" style="color:#ffd982;">副本进行中</b><span id="instTimer" style="color:#9bffbe;font-variant-numeric:tabular-nums;">60s</span></div><div class="hint" id="instDetail" style="margin-top:2px;">目标推进中...</div><div class="companion-squad" id="companionSquad"></div><div class="hint" id="instCompanions" style="margin-top:3px;color:#cfe8ff;"></div></div>
+        <div class="revive-hud" id="reviveHud">💀 角色已阵亡 · 复活 CD：<b id="reviveTimer" style="color:#ffe082;">10s</b> <span class="hint" id="reviveDetail">(1分钟内第1次阵亡)</span></div>
+        <div class="sheep-track" id="sheepTrack">
+          <div style="position:absolute;top:2px;left:8px;font-size:10px;color:#ffe082;font-weight:700;z-index:2;" id="sheepPhaseLabel">🧨 春节神兽美羊羊 · 阶段1 轻松期</div>
+          <div class="sheep-runner" id="sheepRunner">
+            <div class="sheep-shield-ring" id="sheepShieldRing"></div>
+            <svg class="sheep-bob" viewBox="0 0 80 60" width="64" height="48">
+              <ellipse cx="40" cy="52" rx="22" ry="5" fill="rgba(0,0,0,0.35)"/>
+              <circle cx="24" cy="30" r="12" fill="#fffaf0"/><circle cx="38" cy="24" r="15" fill="#fffdf7"/>
+              <circle cx="52" cy="30" r="12" fill="#fffaf0"/><circle cx="34" cy="36" r="12" fill="#fffdf7"/>
+              <circle cx="48" cy="36" r="11" fill="#fffdf7"/>
+              <ellipse cx="62" cy="32" rx="11" ry="9" fill="#ffe4d6"/>
+              <ellipse cx="56" cy="24" rx="5" ry="3" fill="#ffd1dc" transform="rotate(-25 56 24)"/>
+              <circle cx="65" cy="30" r="1.8" fill="#2b1b17"/><circle cx="69" cy="34" r="1.5" fill="#ff8a9e"/>
+              <path d="M51 37 Q58 43 65 39" stroke="#e53935" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <circle cx="58" cy="42" r="3" fill="#ffd54f" stroke="#b8860b" stroke-width="0.8"/>
+              <rect x="26" y="42" width="4" height="10" rx="2" fill="#5d4037"/>
+              <rect x="44" y="42" width="4" height="10" rx="2" fill="#5d4037"/>
+            </svg>
+          </div>
+        </div>
+        <div class="battle-stage" id="battleStage">
+          <div class="aoe-layer" id="aoeLayer"></div>
+          <div class="float-layer" id="floatLayer"></div>
+          <div class="unit-box" id="stageHeroBox"><div class="unit-name" id="stageHeroName">剑</div><div class="hint" id="stageHeroStat">攻 0 · 防 0</div><div class="bar-wrap"><div class="bar-fill hp-fill" id="stageHeroHpBar" style="width:100%"></div></div><div class="hint" id="stageHeroHpText">0/0</div></div>
+          <div class="vs">VS</div>
+          <div class="mob-pack-wrap" id="stageMonBox">
+            <div class="mob-pack-head"><span id="mobPackTitle">聚怪阵型</span><b id="mobPackCount">0/6</b></div>
+            <div class="mob-grid" id="mobPackGrid"></div>
+          </div>
+        </div>
+        <div class="boss-bar-panel">
+          <div class="boss-top-row"><span id="bossProgressText">Boss 进度：0 / 25</span><span id="bossNextName" style="color:var(--gold-bright);">区域Boss：骷髅王</span></div>
+          <div class="bar-wrap" style="height:7px;margin-top:2px;"><div class="bar-fill boss-fill" id="bossProgressBar" style="width:0%"></div></div>
+          <div class="boss-drops-text" id="bossDropsInfo"><b>Boss 专属掉落：</b>祝 33% · 灵 21% · 玛雅 1%</div>
+        </div>
+        <div class="row-actions" style="justify-content:center;margin-top:8px;">
+          <button class="btn-sm" id="btnAutoPick" type="button">自动售卖普通装: 开</button>
+          <button class="btn-sm" id="btnFightNow" type="button">立即攻击</button>
+          <button class="btn-sm btn-boss" id="btnSummonBoss" type="button">立即挑战Boss</button>
+          <button class="btn-sm btn-danger" id="btnExitInstance" type="button" style="display:none;">退出副本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>战斗与掉落日志</span><button class="btn-sm" id="btnClearLog" type="button">清空</button></div>
+        <div class="exp-rate-box">
+          <span>打怪经验效率：<b id="uiExpPerHour">计算中...</b> <span class="hint" id="uiExpSample">(0s样本)</span></span>
+          <button class="btn-sm" id="btnResetExpStat" type="button">重置统计</button>
+        </div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </section>
+    <section class="tab-panel" id="tab-dungeon">
+      <div class="card">
+        <div class="card-title"><span>限时副本大厅（难度分级 · 怪物随等级成长）</span><span class="hint">免门票</span></div>
+        <div class="map-row">
+          <span class="hint">难度：</span>
+          <select id="dungeonDiffSelect" style="flex:1">
+            <option value="normal">普通 (2.4x增伤 · 0.65x怪伤)</option>
+            <option value="nightmare">噩梦 (2.8x增伤 · 1.25x怪伤)</option>
+            <option value="abyss">深渊 (3.3x增伤 · 2.15x怪伤)</option>
+          </select>
+          <button class="btn-sm btn-blue" id="btnResetDungeonFree" type="button">重置今日次数</button>
+        </div>
+      </div>
+      <div class="dungeon-grid">
+        <div class="dungeon-card">
+          <div class="card-title"><span>🏰 血色广场（1000%经验）</span><span class="hint">今日免费: <b style="color:#ffd982" id="uiBcFree">3</b>/3</span></div>
+          <div class="dungeon-meta">1 分钟（60秒）限时按波数定 10 档评分；每 3 杀推进 1 波。自动召唤另外两职伴随（继承 80% 能力：<b>聚怪清杂</b> + <b>压 Boss</b>）。<b>60分起奖大天使碎片</b>（60分+1、70分+2、80分+3、90分+4、100分+5），<b>≥80分稳出祝/灵，≥90分 15%出玛雅</b>。</div>
+          <button class="btn-boss" id="btnEnterBC" type="button">免费进入血色广场</button>
+        </div>
+        <div class="dungeon-card">
+          <div class="card-title"><span>🔥 恶魔广场（1000%经验）</span><span class="hint">今日免费: <b style="color:#9bffbe" id="uiDsFree">3</b>/3</span></div>
+          <div class="dungeon-meta">1 分钟（60秒）限时按波数定 10 档评分；每 3 杀推进 1 波。自动召唤另外两职伴随（继承 80% 能力：<b>聚怪清杂</b> + <b>压 Boss</b>）。<b>高分稳拿祝/灵与生命追加</b>，<b>≥90分 15%出玛雅</b>，兼顾碎片化玩家的宝石补给。</div>
+          <button class="btn-green" id="btnEnterDS" type="button">免费进入恶魔广场</button>
+        </div>
+        <div class="dungeon-card" style="border-color:#d46b2c;background:linear-gradient(180deg,#24120c,#120a07);">
+          <div class="card-title"><span>🐑 春节神兽美羊羊</span><span class="hint">今日免费: <b style="color:#ffd982" id="uiSheepFree">3</b>/3</span></div>
+          <div class="dungeon-meta">第 <b id="uiSheepCycle" style="color:#ffe082;">1</b> 轮 · 血量 <b id="uiSheepHp" style="color:#ff9e9e;">0 / 0</b>（<span id="uiSheepPct">100%</span>）<br/>固定超高数值，每天免费 <b>3 次</b>、每次 <b>30 秒</b>；<b>单场最高限伤 18%</b>（绝不一天秒杀，前期磨几天、后期约 2 天）。击杀瞬间爆满屏宝石/材料/幸运卓越装！</div>
+          <button class="btn-boss" id="btnEnterSheep" type="button">挑战春节神兽美羊羊 (30秒)</button>
+        </div>
+        <div class="dungeon-card">
+          <div class="card-title"><span>⚔️ 大天使武器合成</span><span class="hint">碎片: <b style="color:#ffd982" id="uiArchShardInline">0</b>/999</span></div>
+          <div class="dungeon-meta">消耗 <b>999 块</b>大天使武器碎片合成【大天使之剑】：<b>保底 3 条、最高 5 条卓越词条</b>，<b>必定带幸运</b>。</div>
+          <button class="btn-blue" id="btnCraftArchangel" type="button">合成大天使之剑 (999碎片)</button>
+        </div>
+      </div>
+    </section>
+    <section class="tab-panel" id="tab-char">
+      <div class="card">
+        <div class="card-title"><span>职业切换与基础面板 · <b style="color:#ffd982" id="uiRebirthBadge">0转</b></span><span class="hint">剩余点数: <b style="color:var(--gold-bright)" id="uiPoints">0</b></span></div>
+        <div class="row-actions" style="margin-bottom:8px;margin-top:0;">
+          <button class="btn-sm" type="button" data-action="switch-class" data-cls="dk">剑(力/敏)</button>
+          <button class="btn-sm" type="button" data-action="switch-class" data-cls="dw">魔(智/敏)</button>
+          <button class="btn-sm" type="button" data-action="switch-class" data-cls="elf">弓(敏/智)</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-row"><span>力量 <b id="stStr">0</b></span><div class="stat-btns"><button class="btn-sm" type="button" data-action="add-stat" data-stat="str" data-val="1">+1</button><button class="btn-sm btn-blue" type="button" data-action="add-stat" data-stat="str" data-val="5">+5</button><button class="btn-sm btn-green" type="button" data-action="add-stat" data-stat="str" data-val="100">+100</button><button class="btn-sm" type="button" data-action="add-stat" data-stat="str" data-val="all">全部</button></div></div>
+          <div class="stat-row"><span>敏捷 <b id="stAgi">0</b></span><div class="stat-btns"><button class="btn-sm" type="button" data-action="add-stat" data-stat="agi" data-val="1">+1</button><button class="btn-sm btn-blue" type="button" data-action="add-stat" data-stat="agi" data-val="5">+5</button><button class="btn-sm btn-green" type="button" data-action="add-stat" data-stat="agi" data-val="100">+100</button><button class="btn-sm" type="button" data-action="add-stat" data-stat="agi" data-val="all">全部</button></div></div>
+          <div class="stat-row"><span>体力 <b id="stVit">0</b></span><div class="stat-btns"><button class="btn-sm" type="button" data-action="add-stat" data-stat="vit" data-val="1">+1</button><button class="btn-sm btn-blue" type="button" data-action="add-stat" data-stat="vit" data-val="5">+5</button><button class="btn-sm btn-green" type="button" data-action="add-stat" data-stat="vit" data-val="100">+100</button><button class="btn-sm" type="button" data-action="add-stat" data-stat="vit" data-val="all">全部</button></div></div>
+          <div class="stat-row"><span>智力 <b id="stEne">0</b></span><div class="stat-btns"><button class="btn-sm" type="button" data-action="add-stat" data-stat="ene" data-val="1">+1</button><button class="btn-sm btn-blue" type="button" data-action="add-stat" data-stat="ene" data-val="5">+5</button><button class="btn-sm btn-green" type="button" data-action="add-stat" data-stat="ene" data-val="100">+100</button><button class="btn-sm" type="button" data-action="add-stat" data-stat="ene" data-val="all">全部</button></div></div>
+        </div>
+        <div class="row-actions"><button class="btn-sm btn-boss" type="button" id="btnRebirth">转生 (需Lv.300 · 0/100转)</button><button class="btn-sm btn-danger" type="button" data-action="reset-stats">洗属性点(免费)</button><button class="btn-sm btn-danger" type="button" id="btnDeleteCharacter">删除角色(重开)</button></div>
+      </div>
+      <div class="card"><div class="card-title"><span>战斗属性汇总（含三职羁绊）</span><span class="hint" id="bondText"></span></div><div class="stat-grid" id="derivedStats"></div></div>
+    </section>
+    <section class="tab-panel" id="tab-bag">
+      <div class="card"><div class="card-title"><span>已穿戴装备</span><span class="hint" id="setBonusText"></span></div><div class="equip-slots" id="equipGrid"></div></div>
+      <div class="card">
+        <div class="card-title"><span>背包 (<span id="bagCount">0</span>/<span id="bagMaxLabel">100</span>)</span><div style="display:flex;gap:4px;"><button class="btn-sm btn-blue" id="btnToggleMulti" type="button">多选出售</button><button class="btn-sm" id="btnSellJunk" type="button">一键卖白装</button></div></div>
+        <div class="bag-pager">
+          <div class="bag-page-btns">
+            <button class="btn-sm" id="btnBagPrev" type="button">上一页</button>
+            <button class="btn-sm" id="btnBagPage1" type="button">第1页 (1-50)</button>
+            <button class="btn-sm" id="btnBagPage2" type="button">第2页 (51-100)</button>
+            <button class="btn-sm" id="btnBagNext" type="button">下一页</button>
+          </div>
+          <span class="hint" id="bagPageInfo">第 1 / 2 页</span>
+        </div>
+        <div class="multi-toolbar" id="multiToolbar"><div class="hint">已选 <b id="multiCount" style="color:#ff9e9e;">0</b> 件 · 预计 <b id="multiGold" style="color:var(--gold-bright);">0</b> 金</div><div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn-sm" id="btnSelectWhite" type="button">全选非卓越</button><button class="btn-sm" id="btnSelectLowLvl" type="button">全选低于+7</button><button class="btn-sm" id="btnSelectClear" type="button">清空</button><button class="btn-sm btn-danger" id="btnSellSelected" type="button">出售已选</button></div></div>
+        <div class="item-grid" id="bagGrid"></div>
+      </div>
+      <div class="card" id="itemDetailCard"><div class="hint">点击任意装备查看属性、对比当前穿戴装备、穿戴、强化或出售。</div></div>
+    </section>
+    <section class="tab-panel" id="tab-chaos">
+      <div class="card">
+        <div class="card-title"><span>当前选中装备强化（无保底 · 无保护符 · 失败掉1级）</span></div>
+        <div id="chaosTargetInfo" class="detail-box hint">请先在「背包」中点击选中一件装备。</div>
+        <div class="row-actions">
+          <button class="btn-blue" id="btnUpgradeBless" type="button">强化 +1~+5 (100%)</button>
+          <button class="btn-green" id="btnUpgradeSoul" type="button">强化 +6~+10 (失败掉1级)</button>
+          <button id="btnUpgradeChaos" type="button">强化 +11~+15 (需玛雅 · 失败掉1级)</button>
+          <button class="btn-boss" id="btnUpgradeLife" type="button">生命追加 (最高追20 · 不降级)</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>词条洗练、升阶与拆解（羽毛 <span id="uiFeather">0</span> · 精华 <span id="uiExcEssenceInline">0</span>）</span></div>
+        <div class="row-actions" style="margin-top:0;">
+          <label class="hint"><input type="checkbox" id="chkFeatherBoost" /> 耗1洛克之羽强化洗练</label>
+        </div>
+        <div class="row-actions">
+          <button class="btn-sm btn-green" id="btnRerollExc" type="button">洗卓越词条 (1玛+2灵)</button>
+          <button class="btn-sm btn-blue" id="btnAscendExc" type="button">卓越词条升阶 (5精华+1灵)</button>
+          <button class="btn-sm btn-danger" id="btnSalvageExc" type="button">拆解选中 (+6起返80%宝石)</button>
+        </div>
+        <div class="feedback-bar" id="chaosFeedback">提示：强化严格消耗对应祝福宝石（祝0不可强化）；+6以上装备拆解返还80%实际投入宝石（向下取整）；+11起每次强化需玛雅宝石。</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>金币黑市兑换</span></div>
+        <div class="row-actions" style="margin-top:0;">
+          <button class="btn-sm btn-blue" id="btnBuyBless" type="button">200万金 → 祝福宝石</button>
+          <button class="btn-sm btn-blue" id="btnBuySoul" type="button">300万金 → 灵魂宝石</button>
+          <button class="btn-sm" id="btnBuyChaos" type="button">5,000万金 → 玛雅之石</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>翅膀合成与三代进化</span></div>
+        <div class="row-actions">
+          <button class="btn-sm" id="btnCraftWing1" type="button">合成一代翅膀 (1玛+2祝+2灵)</button>
+          <button class="btn-sm btn-green" id="btnCraftWing2" type="button">合成二代翅膀 (1羽+2玛+4祝+4灵)</button>
+          <button class="btn-sm btn-boss" id="btnCraftWing3" type="button">进化三代神鹰 (3羽+5精华+5生)</button>
+        </div>
+      </div>
+    </section>
+    <section class="tab-panel" id="tab-save">
+      <div class="card"><div class="card-title"><span>纯本地存档管理</span></div><div class="row-actions"><button class="btn-sm btn-green" id="btnManualSave" type="button">立即保存</button><button class="btn-sm" id="btnExportSave" type="button">导出存档码</button><button class="btn-sm btn-blue" id="btnImportSave" type="button">导入存档码</button><button class="btn-sm btn-danger" id="btnResetGame" type="button">重置存档</button></div><textarea id="saveText" rows="5" style="width:100%;margin-top:8px;"></textarea></div>
+    </section>
+  </div>
+  <div class="footer-hud">
+    <div class="orbs-nav">
+      <div class="orb orb-hp"><div class="orb-fill" id="orbHpFill" style="height:100%"></div><span id="orbHpTxt">100%</span></div>
+      <div class="nav-btns" id="navBtns">
+        <button class="nav-btn active" type="button" data-tab="battle">战斗</button>
+        <button class="nav-btn" type="button" data-tab="dungeon">副本</button>
+        <button class="nav-btn" type="button" data-tab="char">角色</button>
+        <button class="nav-btn" type="button" data-tab="bag">背包</button>
+        <button class="nav-btn" type="button" data-tab="chaos">合成</button>
+        <button class="nav-btn" type="button" data-tab="save">存档</button>
+      </div>
+      <div class="orb orb-mp"><div class="orb-fill" id="orbMpFill" style="height:100%"></div><span id="orbMpTxt">100%</span></div>
+    </div>
+    <div class="exp-bar" id="expBar"></div>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const SAVE_KEY = 'mu_idle_103h_save_v4_9_2';
+  const BAG_MAX = 100, BAG_PAGE_SIZE = 50, BOSS_KILL_TARGET = 25;
+  const DAILY_FREE_ENTRIES = 3, ARCHANGEL_SHARDS_REQ = 999;
+  const OPT_MAX = 20, OPT_STEP = 4, EXC_RANK_MAX = 5;
+  const GOLD_JEWEL_COST = 2000000;
+  const EXP_WINDOW_MS = 60000;
+  const REVIVE_BASE_SEC = 10, REVIVE_WINDOW_MS = 60000, REVIVE_MAX_SEC = 300;
+  const SOUL_DROP_MULT = 0.70;
+  const GOLD_BLESS_COST = 2000000, GOLD_SOUL_COST = 3000000, GOLD_CHAOS_COST = 50000000;
+  const SOUL_SALVAGE_MULT = 1.6;
+  const REBIRTH_REQ_LV = 300, REBIRTH_MAX = 100, REBIRTH_BONUS_POINTS = 200;
+  const SHEEP_MAX_HP = 50000000, SHEEP_DEF = 180, SHEEP_ATK = 520, SHEEP_DAILY_FREE = 3, SHEEP_CAP_RATIO = 0.18;
+
+  // 强化分段规则：base, luck, stoneCost(祝灵), mayaCost, dropOnFail
+  const ENHANCE_RULES = {
+    1:[1.00,1.00,1,0,false], 2:[1.00,1.00,1,0,false], 3:[1.00,1.00,1,0,false], 4:[1.00,1.00,1,0,false], 5:[1.00,1.00,1,0,false],
+    6:[0.60,0.65,2,0,true],  7:[0.60,0.65,2,0,true],  8:[0.60,0.65,2,0,true],  9:[0.60,0.65,2,0,true],
+    10:[0.50,0.60,3,0,true],
+    11:[0.45,0.55,3,1,true], 12:[0.40,0.50,3,1,true],
+    13:[0.35,0.45,4,2,true], 14:[0.30,0.40,4,2,true], 15:[0.25,0.35,4,2,true]
+  };
+  const DISMANTLE_MIN_LVL = 6, DISMANTLE_REFUND_RATE = 0.80;
+
+  const DIFF_CFG = {
+    normal: { label: '普通', mult: 1.0, hpMult: 0.92, atkMult: 0.65, dungeonDmgMult: 2.4, ess: 0, featherRate: 0.25 },
+    nightmare: { label: '噩梦', mult: 1.5, hpMult: 1.18, atkMult: 1.25, dungeonDmgMult: 2.8, ess: 2, featherRate: 0.65 },
+    abyss: { label: '深渊', mult: 2.2, hpMult: 1.45, atkMult: 2.15, dungeonDmgMult: 3.3, ess: 4, featherRate: 1.0 }
+  };
+  const SLOT_NAMES = { weapon: '武器', helm: '头盔', armor: '铠甲', pants: '护腿', gloves: '护手', boots: '战靴', wing: '翅膀', necklace: '项链', ring: '戒指1', ring2: '戒指2' };
+  const CLASSES = {
+    dk: { name: '黑骑士', badge: '剑', skill: '霹雳回旋斩', str: 28, agi: 20, vit: 25, ene: 10 },
+    dw: { name: '魔导师', badge: '魔', skill: '黑龙波', str: 18, agi: 18, vit: 15, ene: 30 },
+    elf: { name: '圣射手', badge: '弓', skill: '多重箭', str: 22, agi: 25, vit: 20, ene: 15 }
+  };
+  const MAPS = [
+    { id: 'lorencia', name: '勇者大陆', minLv: 1, tier: 1, monsters: ['幼龙', '蜘蛛', '蛮牛怪', '骷髅兵'], boss: '骷髅王', hp: 55, atk: 12, def: 2, exp: 28, zen: 36, bossDropText: '祝福 33% · 灵魂 21% · 玛雅 1%' },
+    { id: 'devias', name: '冰风谷', minLv: 15, tier: 2, monsters: ['雪虫', '冰后护卫', '雪人王', '暗杀者'], boss: '冰后', hp: 165, atk: 31, def: 8, exp: 88, zen: 105, bossDropText: '祝福 33% · 灵魂 21% · 玛雅 1%' },
+    { id: 'dungeon', name: '地下城', minLv: 30, tier: 3, monsters: ['毒牛怪', '腐灵骷髅', '地狱猎犬', '鬼魂'], boss: '戈登', hp: 420, atk: 62, def: 18, exp: 220, zen: 240, bossDropText: '祝福 33% · 灵魂 21% · 玛雅 1%' },
+    { id: 'losttower', name: '失落之塔', minLv: 55, tier: 4, monsters: ['死神骑士', '恶魔', '剧毒魔', '暗黑骑士'], boss: '巴洛克', hp: 1100, atk: 125, def: 38, exp: 560, zen: 580, bossDropText: '祝福 33% · 灵魂 21% · 玛雅 1% · 洛克之羽' },
+    { id: 'atlans', name: '亚特兰蒂斯', minLv: 85, tier: 5, monsters: ['巴哈姆特', '银弓海怪', '大巴哈姆特', '巫师王'], boss: '海魔希特拉', hp: 2600, atk: 228, def: 72, exp: 1320, zen: 1250, bossDropText: '祝福 33% · 灵魂 21% · 玛雅 1% · 洛克之羽' },
+    { id: 'icarus', name: '天空之城', minLv: 120, tier: 6, monsters: ['天魔小妖', '红翼魔', '恶灵王', '蓝魔怪'], boss: '天魔菲尼斯', hp: 6200, atk: 416, def: 130, exp: 3100, zen: 2900, bossDropText: '祝福 33% · 灵魂 21% · 玛雅 1% · 大天使/羽毛' }
+  ];
+  const ITEM_TEMPLATES = {
+    weapon: [{ t: 1, name: '短剑', atk: 14, kind: 'sword' }, { t: 2, name: '白金锤', atk: 30, kind: 'axe' }, { t: 3, name: '破坏之剑', atk: 58, kind: 'sword' }, { t: 4, name: '屠龙刀', atk: 102, kind: 'blade' }, { t: 5, name: '玛雅龙斧', atk: 165, kind: 'axe' }, { t: 6, name: '大天使之剑', atk: 260, kind: 'archangel' }],
+    helm: [{ t: 1, name: '皮盔', def: 6, hp: 12 }, { t: 2, name: '青铜盔', def: 14, hp: 28 }, { t: 3, name: '白金盔', def: 26, hp: 52 }, { t: 4, name: '红龙王盔', def: 46, hp: 90 }, { t: 5, name: '黑龙王盔', def: 78, hp: 150 }, { t: 6, name: '黑凤凰盔', def: 120, hp: 240 }],
+    armor: [{ t: 1, name: '皮铠', def: 10, hp: 20 }, { t: 2, name: '青铜铠', def: 22, hp: 45 }, { t: 3, name: '白金铠', def: 42, hp: 85 }, { t: 4, name: '红龙王铠', def: 75, hp: 145 }, { t: 5, name: '黑龙王铠', def: 124, hp: 240 }, { t: 6, name: '黑凤凰铠', def: 195, hp: 380 }],
+    pants: [{ t: 1, name: '皮护腿', def: 8, hp: 16 }, { t: 2, name: '青铜护腿', def: 18, hp: 34 }, { t: 3, name: '白金护腿', def: 32, hp: 64 }, { t: 4, name: '红龙王护腿', def: 58, hp: 110 }, { t: 5, name: '黑龙王护腿', def: 96, hp: 185 }, { t: 6, name: '黑凤凰护腿', def: 150, hp: 290 }],
+    gloves: [{ t: 1, name: '皮护手', def: 5, atk: 3 }, { t: 2, name: '青铜护手', def: 12, atk: 6 }, { t: 3, name: '白金护手', def: 22, atk: 12 }, { t: 4, name: '红龙王护手', def: 38, atk: 20 }, { t: 5, name: '黑龙王护手', def: 62, atk: 34 }, { t: 6, name: '黑凤凰护手', def: 95, atk: 54 }],
+    boots: [{ t: 1, name: '皮靴', def: 5, hp: 10 }, { t: 2, name: '青铜靴', def: 12, hp: 22 }, { t: 3, name: '白金靴', def: 24, hp: 44 }, { t: 4, name: '红龙王靴', def: 42, hp: 80 }, { t: 5, name: '黑龙王靴', def: 68, hp: 135 }, { t: 6, name: '黑凤凰靴', def: 105, hp: 210 }],
+    ring: [{ t: 1, name: '毒之指环', atk: 6, def: 3, hp: 18 }, { t: 2, name: '青铜指环', atk: 12, def: 6, hp: 32 }, { t: 3, name: '冰之指环', atk: 18, def: 10, hp: 50 }, { t: 4, name: '红龙指环', atk: 28, def: 16, hp: 82 }, { t: 5, name: '火之指环', atk: 42, def: 22, hp: 120 }, { t: 6, name: '凤凰指环', atk: 64, def: 34, hp: 190 }],
+    ring2: [{ t: 1, name: '毒之指环', atk: 6, def: 3, hp: 18 }, { t: 2, name: '青铜指环', atk: 12, def: 6, hp: 32 }, { t: 3, name: '冰之指环', atk: 18, def: 10, hp: 50 }, { t: 4, name: '红龙指环', atk: 28, def: 16, hp: 82 }, { t: 5, name: '火之指环', atk: 42, def: 22, hp: 120 }, { t: 6, name: '凤凰指环', atk: 64, def: 34, hp: 190 }],
+    necklace: [{ t: 1, name: '青铜项链', atk: 8, def: 2, hp: 14 }, { t: 2, name: '白银项链', atk: 16, def: 5, hp: 28 }, { t: 3, name: '黄金项链', atk: 28, def: 9, hp: 50 }, { t: 4, name: '雷之项链', atk: 44, def: 14, hp: 85 }, { t: 5, name: '火之项链', atk: 66, def: 20, hp: 135 }, { t: 6, name: '神鹰项链', atk: 98, def: 30, hp: 210 }],
+    wing: [{ t: 4, name: '恶魔之翼(一代)', atk: 45, def: 38, hp: 160, kind: 'wing1' }, { t: 6, name: '飞龙之翼(二代)', atk: 115, def: 90, hp: 420, kind: 'wing2' }, { t: 7, name: '神鹰之翼(三代)', atk: 210, def: 165, hp: 760, kind: 'wing3' }]
+  };
+  // 卓越词条池权重分层：攻击类权重压低，续航/经济与生存类占比较高
+  const EXC_WEAPON_POOL = [
+    { key: 'lifeKill', label: '击杀怪物回血 +20', val: 20, weight: 45 },
+    { key: 'manaKill', label: '击杀怪物回蓝 +15', val: 15, weight: 30 },
+    { key: 'atkLv', label: '攻击力 +(等级/20)', val: 1, weight: 15 },
+    { key: 'excRate', label: '卓越一击概率 +10%', val: 10, weight: 6 },
+    { key: 'atkPct', label: '攻击力增加 +2%', val: 2, weight: 4 }
+  ];
+  const EXC_ARMOR_POOL = [
+    { key: 'zenPct', label: '金币掉落 +30%', val: 30, weight: 48 },
+    { key: 'hpPct', label: '最大生命 +4%', val: 4, weight: 30 },
+    { key: 'dmgRed', label: '伤害减少 +4%', val: 4, weight: 22 }
+  ];
+
+  function pickWeighted(pool) {
+    const total = pool.reduce((s, x) => s + (x.weight || 10), 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < pool.length; i++) {
+      r -= (pool[i].weight || 10);
+      if (r <= 0) return i;
+    }
+    return pool.length - 1;
+  }
+
+  let memoryStorage = null;
+  const readStorage = () => { try { return window.localStorage.getItem(SAVE_KEY); } catch (_) { return memoryStorage; } };
+  const writeStorage = (v) => { memoryStorage = v; try { window.localStorage.setItem(SAVE_KEY, v); } catch (_) {} };
+  const clearStorage = () => { memoryStorage = null; try { window.localStorage.removeItem(SAVE_KEY); } catch (_) {} };
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+
+  function makeItemWithUid(nextUid, slot, tier, excCount = 0, luck = false, lvl = 0, opt = 0, excRank = 1, forceTemplate = null) {
+    const list = ITEM_TEMPLATES[slot];
+    let tpl = forceTemplate || list[0];
+    if (!forceTemplate) { for (const c of list) if (c.t <= tier) tpl = c; }
+    const exc = [], pool = (slot === 'weapon' || slot === 'ring' || slot === 'ring2' || slot === 'necklace') ? [...EXC_WEAPON_POOL] : [...EXC_ARMOR_POOL];
+    for (let i = 0; i < excCount && pool.length > 0; i++) {
+      const idx = pickWeighted(pool);
+      exc.push(pool.splice(idx, 1)[0]);
+    }
+    const boost = exc.length > 0 ? 1.25 : 1;
+    return { id: nextUid(), slot, tier: tpl.t, name: tpl.name, kind: tpl.kind || slot, lvl, opt: Math.min(OPT_MAX, Math.max(0, opt)), excRank: Math.min(EXC_RANK_MAX, Math.max(1, excRank)), luck: !!luck, exc, atk: Math.floor((tpl.atk || 0) * boost), def: Math.floor((tpl.def || 0) * boost), hp: Math.floor((tpl.hp || 0) * boost), spentBless: 0, spentSoul: 0, spentChaos: 0 };
+  }
+
+  function createDefaultState() {
+    let uid = 1; const nextUid = () => uid++;
+    const s = {
+      cls: 'dk', lv: 1, exp: 0, points: 0, str: 28, agi: 20, vit: 25, ene: 10, hp: 160, mp: 60,
+      zen: 500, bless: 3, soul: 2, chaos: 1, life: 3, feather: 0, excEssence: 0, archShard: 0,
+      bcFree: DAILY_FREE_ENTRIES, dsFree: DAILY_FREE_ENTRIES, lastDailyReset: todayStr(),
+      rebirth: 0,
+      sheep: { hp: SHEEP_MAX_HP, maxHp: SHEEP_MAX_HP, cycle: 1, free: SHEEP_DAILY_FREE, lastDate: todayStr() },
+      dungeonDiff: 'normal',
+      mapId: 'lorencia', equip: {}, bag: [], selectedId: null, uid: 10,
+      killCount: 0, bossProgress: 0, lastActive: Date.now(), classPeak: { dk: 1, dw: 1, elf: 1 },
+      settings: { sound: true, autoSellWhite: true, speed: 1 }
+    };
+    s.equip.weapon = makeItemWithUid(nextUid, 'weapon', 1, 0, false, 0, 0, 1); s.uid = uid; return s;
+  }
+  function normalizeItem(it) {
+    if (!it || typeof it !== 'object') return it;
+    it.lvl = Number(it.lvl || 0);
+    it.opt = Math.min(OPT_MAX, Math.max(0, Number(it.opt || 0)));
+    it.excRank = Math.min(EXC_RANK_MAX, Math.max(1, Number(it.excRank || 1)));
+    it.luck = !!it.luck;
+    it.exc = Array.isArray(it.exc) ? it.exc : [];
+    it.spentBless = Number(it.spentBless || 0);
+    it.spentSoul = Number(it.spentSoul || 0);
+    it.spentChaos = Number(it.spentChaos || 0);
+    return it;
+  }
+  function checkDailyReset(s) {
+    const t = todayStr();
+    if (s.lastDailyReset !== t) {
+      s.lastDailyReset = t;
+      s.bcFree = DAILY_FREE_ENTRIES;
+      s.dsFree = DAILY_FREE_ENTRIES;
+    }
+    if (!s.sheep || typeof s.sheep !== 'object') {
+      s.sheep = { hp: SHEEP_MAX_HP, maxHp: SHEEP_MAX_HP, cycle: 1, free: SHEEP_DAILY_FREE, lastDate: t };
+    }
+    if (s.sheep.lastDate !== t) {
+      s.sheep.lastDate = t;
+      s.sheep.free = SHEEP_DAILY_FREE;
+    }
+  }
+  function sanitizeState(raw) {
+    const def = createDefaultState(), s = Object.assign(def, (raw && typeof raw === 'object') ? raw : {});
+    if (!CLASSES[s.cls]) s.cls = 'dk';
+    if (!DIFF_CFG[s.dungeonDiff]) s.dungeonDiff = 'normal';
+    s.classPeak = Object.assign(def.classPeak, (s.classPeak && typeof s.classPeak === 'object') ? s.classPeak : {});
+    if (!s.equip || typeof s.equip !== 'object') s.equip = {};
+    for (const k of Object.keys(s.equip)) if (s.equip[k]) normalizeItem(s.equip[k]);
+    if (!Array.isArray(s.bag)) s.bag = []; s.bag = s.bag.map(normalizeItem);
+    ['zen','bless','soul','chaos','life','feather','excEssence','archShard','bcFree','dsFree','rebirth'].forEach(k => { s[k] = Number(s[k] || 0); });
+    if (!s.sheep || typeof s.sheep !== 'object') s.sheep = { hp: SHEEP_MAX_HP, maxHp: SHEEP_MAX_HP, cycle: 1, free: SHEEP_DAILY_FREE, lastDate: todayStr() };
+    s.sheep.maxHp = Number(s.sheep.maxHp || SHEEP_MAX_HP); s.sheep.hp = Number(s.sheep.hp ?? s.sheep.maxHp); s.sheep.cycle = Math.max(1, Number(s.sheep.cycle || 1)); s.sheep.free = Number(s.sheep.free ?? SHEEP_DAILY_FREE);
+    s.settings = Object.assign(def.settings, (s.settings && typeof s.settings === 'object') ? s.settings : {});
+    checkDailyReset(s);
+    return s;
+  }
+  function loadState() { try { const raw = readStorage(); if (raw) return sanitizeState(JSON.parse(raw)); } catch (_) {} return createDefaultState(); }
+
+  let state = loadState();
+  const makeItem = (slot, tier, excCount = 0, luck = false, lvl = 0, opt = 0, excRank = 1, forceTemplate = null) => makeItemWithUid(() => state.uid++, slot, tier, excCount, luck, lvl, opt, excRank, forceTemplate);
+  let mobPack = [], logs = [], battleTimer = null, multiMode = false, multiSelected = new Set(), instance = null, bagPage = 1;
+  let lastChaosMsg = '', lastChaosKind = '';
+  let deathTimestamps = [], reviveUntil = 0, reviveSecRemaining = 0, lastReviveChain = 0;
+  let expSamples = [], expStatStart = Date.now();
+  const saveState = () => { state.lastActive = Date.now(); writeStorage(JSON.stringify(state)); };
+  const expNeed = (lv) => Math.floor(85 * Math.pow(lv, 1.55));
+  const itemSellPrice = (it) => 80 * it.tier + (it.exc ? it.exc.length : 0) * 120 + (it.lvl || 0) * 60 + (it.opt || 0) * 35;
+
+  function recordExpSample(expVal) { const now = Date.now(); expSamples.push({ t: now, v: expVal }); pruneExpSamples(now); }
+  function pruneExpSamples(now = Date.now()) { while (expSamples.length && (now - expSamples[0].t) > EXP_WINDOW_MS) expSamples.shift(); }
+  function getExpPerHourText() {
+    const now = Date.now(); pruneExpSamples(now);
+    const sum = expSamples.reduce((acc, s) => acc + s.v, 0), elapsedSec = Math.max(1, Math.min(60, Math.floor((now - expStatStart) / 1000)));
+    if (!expSamples.length || elapsedSec < 3) return { rate: '计算中...', sample: `(${elapsedSec}s样本)` };
+    const span = Math.min(60, Math.max(elapsedSec, (now - expSamples[0].t) / 1000));
+    return { rate: `${Math.round((sum / span) * 3600).toLocaleString()} /h`, sample: `(近${Math.round(span)}s)` };
+  }
+  function syncClassPeak() { state.classPeak[state.cls] = Math.max(Number(state.classPeak[state.cls] || 1), state.lv); }
+  function setChaosFeedback(msg, kind = '') { lastChaosMsg = msg; lastChaosKind = kind; const el = document.getElementById('chaosFeedback'); if (el) { el.textContent = msg; el.className = 'feedback-bar' + (kind ? ' ' + kind : ''); } }
+  function calcOptBonus(it) { const opt = Math.min(OPT_MAX, Math.max(0, Number(it?.opt || 0))); if (!opt || !it) return { atk: 0, def: 0, hp: 0 }; if (it.slot === 'weapon') return { atk: opt, def: 0, hp: 0 }; if (it.slot === 'wing') return { atk: Math.floor(opt * 0.7), def: Math.floor(opt * 0.5), hp: opt * 3 }; if (it.slot === 'ring' || it.slot === 'ring2') return { atk: Math.floor(opt * 0.5), def: Math.floor(opt * 0.5), hp: opt * 2 }; if (it.slot === 'necklace') return { atk: Math.floor(opt * 0.8), def: Math.floor(opt * 0.3), hp: opt * 2 }; return { atk: 0, def: Math.floor(opt * 0.8), hp: opt * 4 }; }
+  const calcEffectiveStats = (it) => { if (!it) return { atk: 0, def: 0, hp: 0, opt: 0 }; const m = 1 + (it.lvl || 0) * 0.14, ob = calcOptBonus(it); return { atk: Math.floor((it.atk || 0) * m) + ob.atk, def: Math.floor((it.def || 0) * m) + ob.def, hp: Math.floor((it.hp || 0) * m) + ob.hp, opt: it.opt || 0 }; };
+  const formatDiff = (n, o) => (n - o) > 0 ? `<span class="diff-up">▲ +${n - o}</span>` : ((n - o) < 0 ? `<span class="diff-down">▼ ${n - o}</span>` : `<span class="diff-eq">─ 持平</span>`);
+  function formatItemAffixes(it) { const lines = []; if ((it.opt || 0) > 0) { const ob = calcOptBonus(it), p = []; if (ob.atk) p.push(`攻+${ob.atk}`); if (ob.def) p.push(`防+${ob.def}`); if (ob.hp) p.push(`血+${ob.hp}`); lines.push(`<div class="detail-opt">◈ 追加 ${it.opt} (${p.join(' · ') || '基础'})</div>`); } if (it.luck) lines.push('<div class="detail-luck">✦ 幸运：卓越一击 +5% · 高阶强化加成</div>'); const rankMult = 1 + ((it.excRank || 1) - 1) * 0.25; for (const e of (it.exc || [])) lines.push(`<div class="detail-exc">◆ 卓越(阶${it.excRank || 1})：${e.label} (×${rankMult.toFixed(2)})</div>`); if ((it.lvl || 0) >= DISMANTLE_MIN_LVL) lines.push(`<div class="hint">可拆解返还：祝${Math.floor((it.spentBless||0)*DISMANTLE_REFUND_RATE)} / 灵${Math.floor((it.spentSoul||0)*DISMANTLE_REFUND_RATE)} / 玛${Math.floor((it.spentChaos||0)*DISMANTLE_REFUND_RATE)}</div>`); return lines.join(''); }
+  function getItemSvg(item) {
+    // Original, self-contained MU-inspired item artwork. The same renderer is used
+    // by both equipment slots and the backpack, so an item keeps one consistent look.
+    const slot = item.slot || 'weapon';
+    const name = String(item.name || '装备');
+    const tier = Math.max(1, Number(item.tier || 1));
+    const uid = String(item.id || (slot + tier)).replace(/[^a-zA-Z0-9_-]/g, '');
+    const p = `mu${uid}`;
+    const palette = [
+      ['#a87948','#e4c18a','#4b2e1b'], ['#8796a6','#e2edf5','#334454'],
+      ['#b7c5d2','#f6fbff','#52687d'], ['#b34b37','#ffb16d','#4c1717'],
+      ['#344c68','#8ec7f5','#101d35'], ['#8c4bb2','#e7a8ff','#29103f'],
+      ['#b58a38','#fff0a0','#4b2a0a']
+    ][Math.min(6, tier - 1)];
+    const metal = palette[0], light = palette[1], dark = palette[2];
+    const exc = !!(item.exc && item.exc.length), glow = exc ? '#4dff9b' : light;
+    const gem = item.kind === 'archangel' ? '#fff5b0' : (tier >= 6 ? '#ff6bdb' : (tier >= 4 ? '#ff8a48' : '#65caff'));
+    const defs = `<defs>
+      <linearGradient id="${p}m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${light}"/><stop offset=".42" stop-color="${metal}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <linearGradient id="${p}g" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fffbd0"/><stop offset=".38" stop-color="${gem}"/><stop offset="1" stop-color="#52245f"/></linearGradient>
+      <linearGradient id="${p}e" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="${glow}"/><stop offset="1" stop-color="#176d55"/></linearGradient>
+      <filter id="${p}s" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>`;
+    const stroke = `stroke="${light}" stroke-width="1.5" stroke-linejoin="round"`;
+    let art = '';
+    if (slot === 'weapon') {
+      if (item.kind === 'axe') art = `<path d="M17 49L45 18" stroke="#6b4327" stroke-width="6" stroke-linecap="round"/><path d="M39 12Q57 10 55 29L47 39L35 29Z" fill="url(#${p}m)" ${stroke}/><path d="M44 17L51 20L47 31" fill="none" stroke="${gem}" stroke-width="2"/><path d="M14 47L23 55" stroke="#d9b47b" stroke-width="3"/>`;
+      else if (item.kind === 'archangel') art = `<path d="M31 5L36 34L46 40L35 43L35 57L29 57L29 43L18 40L27 34Z" fill="url(#${p}m)" ${stroke}/><path d="M32 9L33 35L39 39L32 38L25 39L30 35Z" fill="url(#${p}g)"/><path d="M13 37Q21 29 27 35L21 43Z M51 37Q43 29 37 35L43 43Z" fill="${light}" stroke="${dark}" stroke-width="1.2"/><circle cx="32" cy="43" r="3" fill="${gem}" filter="url(#${p}s)"/>`;
+      else art = `<path d="M15 51L45 13L51 11L49 19L20 55Z" fill="url(#${p}m)" ${stroke}/><path d="M19 45L43 16L46 16L22 49Z" fill="${light}" opacity=".8"/><path d="M13 44L25 53L20 59L8 50Z" fill="url(#${p}m)" ${stroke}/><path d="M11 48L22 55" stroke="${gem}" stroke-width="2"/>`;
+    } else if (slot === 'helm') {
+      art = `<path d="M12 43Q10 17 31 9Q53 14 52 43L44 51H20Z" fill="url(#${p}m)" ${stroke}/><path d="M18 35Q31 26 46 35L43 43H21Z" fill="${dark}" stroke="${light}" stroke-width="1.2"/><path d="M31 10L35 27L31 34L27 27Z" fill="url(#${p}g)" ${stroke}/><path d="M12 28L5 17L18 21M51 28L58 17L45 21" fill="none" stroke="${light}" stroke-width="3" stroke-linecap="round"/><path d="M21 48L31 54L42 48" fill="none" stroke="${gem}" stroke-width="2"/>`;
+    } else if (slot === 'armor') {
+      art = `<path d="M12 17L23 11L31 20L41 11L52 17L58 31L47 37L45 56H19L17 37L6 31Z" fill="url(#${p}m)" ${stroke}/><path d="M23 14L31 24L40 14L44 31L39 49H25L20 31Z" fill="${dark}" stroke="${light}" stroke-width="1.2"/><path d="M31 23L38 31L31 45L24 31Z" fill="url(#${p}g)"/><path d="M11 31L19 35L17 47L10 43M52 31L44 35L46 47L53 43" fill="none" stroke="${light}" stroke-width="2.5"/><path d="M23 51H40" stroke="${gem}" stroke-width="2"/>`;
+    } else if (slot === 'pants') {
+      art = `<path d="M17 10H47L51 55H36L32 33L28 55H13Z" fill="url(#${p}m)" ${stroke}/><path d="M22 14H29L29 48L18 50ZM35 14H42L46 50L35 48Z" fill="${dark}" stroke="${light}" stroke-width="1.1"/><path d="M31 12V31M26 19H38" stroke="${gem}" stroke-width="2"/><path d="M14 51L28 50M36 50L50 51" stroke="${light}" stroke-width="2.5"/>`;
+    } else if (slot === 'gloves') {
+      art = `<path d="M20 55L18 34L11 27L15 18L23 25L25 11L32 22L39 12L42 26L50 20L52 31L44 55Z" fill="url(#${p}m)" ${stroke}/><path d="M24 30L31 26L39 30L40 48H23Z" fill="${dark}" stroke="${light}" stroke-width="1.1"/><path d="M31 27L35 35L31 42L27 35Z" fill="url(#${p}g)"/><path d="M17 42L23 39M45 39L51 42" stroke="${gem}" stroke-width="2"/>`;
+    } else if (slot === 'boots') {
+      art = `<path d="M18 9H38L38 36L53 44L56 54H13L15 42L19 35Z" fill="url(#${p}m)" ${stroke}/><path d="M22 14H33V37L45 45H20L24 36Z" fill="${dark}" stroke="${light}" stroke-width="1.1"/><path d="M19 42L39 42L49 48H17Z" fill="url(#${p}g)"/><path d="M17 53H54" stroke="${gem}" stroke-width="2.5"/>`;
+    } else if (slot === 'ring' || slot === 'ring2') {
+      art = `<ellipse cx="32" cy="39" rx="17" ry="13" fill="none" stroke="url(#${p}m)" stroke-width="8"/><ellipse cx="32" cy="39" rx="12" ry="8" fill="none" stroke="${dark}" stroke-width="2"/><path d="M32 10L43 22L32 31L21 22Z" fill="url(#${p}g)" ${stroke}/><path d="M25 22H39M32 13V29" stroke="#fff4c2" stroke-width="1.2"/>`;
+    } else if (slot === 'necklace') {
+      art = `<path d="M14 11Q12 43 32 43Q52 43 50 11" fill="none" stroke="url(#${p}m)" stroke-width="4"/><path d="M14 11L20 17M50 11L44 17" stroke="${light}" stroke-width="3"/><path d="M32 30L43 42L32 57L21 42Z" fill="url(#${p}g)" ${stroke}/><path d="M32 34L37 42L32 50L27 42Z" fill="${gem}"/><circle cx="32" cy="42" r="3" fill="#fff"/>`;
+    } else if (slot === 'wing') {
+      const wingPath = item.kind === 'wing3' ? 'M31 35Q20 2 4 10Q8 31 20 42Q8 39 8 54Q23 55 32 43Q41 55 56 54Q56 39 44 42Q56 31 60 10Q43 2 33 35Z' : 'M31 36Q17 8 5 16Q7 36 22 43Q10 43 12 55Q25 54 32 44Q39 54 52 55Q54 43 42 43Q57 36 59 16Q46 8 33 36Z';
+      art = `<path d="${wingPath}" fill="url(#${p}m)" ${stroke}/><path d="M31 38Q18 17 11 19Q15 34 27 43M33 38Q46 17 53 19Q49 34 37 43" fill="none" stroke="${light}" stroke-width="2.2"/><path d="M32 30L39 40L32 52L25 40Z" fill="url(#${p}g)" ${stroke}/><path d="M32 8V25" stroke="${gem}" stroke-width="2"/>`;
+    } else {
+      art = `<path d="M12 28Q14 11 28 23L32 29L36 23Q50 11 52 28Q53 42 32 55Q11 42 12 28Z" fill="url(#${p}m)" ${stroke}/><path d="M32 30L40 39L32 49L24 39Z" fill="url(#${p}g)" ${stroke}/>`;
+    }
+    const crest = tier >= 5 ? `<path d="M32 3L35 9L32 15L29 9Z" fill="${gem}" opacity=".95"/>` : '';
+    const excMark = exc ? `<circle cx="51" cy="12" r="5" fill="#0c2419" stroke="#4dff9b" stroke-width="1.5"/><path d="M51 8V16M47 12H55" stroke="#baffd6" stroke-width="1.2"/>` : '';
+    return `<svg class="item-svg" viewBox="0 0 64 64" role="img" aria-label="${name}">${defs}<ellipse cx="32" cy="58" rx="22" ry="3" fill="#000" opacity=".55"/><g filter="url(#${p}s)">${art}${crest}</g>${excMark}</svg>`;
+  }
+  function addLog(msg, cls = '') { const t = new Date(), ts = `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}:${String(t.getSeconds()).padStart(2,'0')}`; logs.unshift(`<div class="log-line ${cls}">[${ts}] ${msg}</div>`); if (logs.length > 90) logs.pop(); const el = document.getElementById('logBox'); if (el) el.innerHTML = logs.join(''); }
+  let audioCtx = null;
+  function playDing(kind = 'jewel') { if (!state.settings.sound) return; try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!audioCtx) audioCtx = new AC(); if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); const now = audioCtx.currentTime, o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain(); o1.type = 'sine'; o2.type = 'triangle'; if (kind === 'exc') { o1.frequency.setValueAtTime(1480, now); o2.frequency.setValueAtTime(2220, now); } else { o1.frequency.setValueAtTime(1760, now); o2.frequency.setValueAtTime(2637, now); } g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.14, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55); o1.connect(g); o2.connect(g); g.connect(audioCtx.destination); o1.start(now); o2.start(now); o1.stop(now + 0.56); o2.stop(now + 0.56); } catch (_) {} }
+  function showBanner(msg) { const b = document.getElementById('dropBanner'); if (!b) return; b.textContent = msg; b.classList.add('show'); clearTimeout(showBanner._t); showBanner._t = setTimeout(() => b.classList.remove('show'), 2600); }
+  function spawnFloatText(text, cls, side = 'mon') { const layer = document.getElementById('floatLayer'); if (!layer) return; const el = document.createElement('div'); el.className = `float-txt ${cls}`; el.textContent = text; el.style.left = (side === 'mon' ? 66 + (Math.random() * 24 - 12) : 24 + (Math.random() * 14 - 7)) + '%'; el.style.top = (14 + Math.random() * 44) + '%'; layer.appendChild(el); setTimeout(() => el.remove(), 860); }
+  function triggerClassAoeVisual(clsKey) {
+    const layer = document.getElementById('aoeLayer'), stage = document.getElementById('battleStage'); if (!layer || !stage) return;
+    layer.style.setProperty('--fx-x', '66%');
+    if (clsKey === 'dk') { stage.classList.remove('aoe-shake-dk'); void stage.offsetWidth; stage.classList.add('aoe-shake-dk'); const ring = document.createElement('div'); ring.className = 'aoe-ring-dk'; layer.appendChild(ring); setTimeout(() => ring.remove(), 500); }
+    else if (clsKey === 'dw') { const pulse = document.createElement('div'); pulse.className = 'aoe-pulse-dw'; const arc = document.createElement('div'); arc.className = 'aoe-arc-dw'; layer.appendChild(pulse); layer.appendChild(arc); setTimeout(() => { pulse.remove(); arc.remove(); }, 560); }
+    else { const wrap = document.createElement('div'); wrap.className = 'aoe-volley-elf'; [-22, -8, 6, 20].forEach((ang, idx) => { const beam = document.createElement('div'); beam.className = 'arrow-beam'; beam.style.top = (28 + idx * 14) + '%'; beam.style.transform = `rotate(${ang}deg)`; wrap.appendChild(beam); }); layer.appendChild(wrap); setTimeout(() => wrap.remove(), 420); }
+  }
+  function shakeBox(id) { const box = document.getElementById(id); if (!box) return; box.classList.remove('hit-shake'); void box.offsetWidth; box.classList.add('hit-shake'); }
+  function getBondPct() { const peaks = [state.classPeak.dk || 1, state.classPeak.dw || 1, state.classPeak.elf || 1]; return Math.min(30, Math.floor(Math.min(...peaks) / 15) * 3); }
+  function calcStrictSets() {
+    const armorSlots = ['weapon','helm','armor','pants','gloves','boots'];
+    const accSlots = ['necklace','ring','ring2'];
+    const countByTier = (slots) => {
+      const map = {};
+      for (const s of slots) { const it = state.equip[s]; if (it) map[it.tier] = (map[it.tier] || 0) + 1; }
+      let bestTier = 0, bestCount = 0;
+      for (const [t, c] of Object.entries(map)) { if (c > bestCount || (c === bestCount && Number(t) > bestTier)) { bestTier = Number(t); bestCount = c; } }
+      return { map, bestTier, bestCount };
+    };
+    const aw = countByTier(armorSlots), ac = countByTier(accSlots);
+    return { armorTier: aw.bestTier, armorCount: aw.bestCount, armorMap: aw.map, accTier: ac.bestTier, accCount: ac.bestCount, accMap: ac.map };
+  }
+  function renderSetDetailHtml(it) {
+    const sets = calcStrictSets();
+    const isAcc = ['necklace','ring','ring2'].includes(it.slot);
+    if (isAcc) {
+      const cnt = sets.accMap[it.tier] || 0;
+      return `<div class="set-box"><div><b>饰品套装（严格同阶 · ${it.tier}阶 当前 ${cnt}/3 件）</b></div>` +
+        `<div class="${cnt>=2?'set-on':'set-off'}">${cnt>=2?'✅':'○'} 2件：金币掉落 +15%</div>` +
+        `<div class="${cnt>=3?'set-on':'set-off'}">${cnt>=3?'✅':'○'} 3件：卓越一击 +5% · 击杀回血+15 · 回蓝+15</div></div>`;
+    }
+    if (it.slot === 'wing') return '';
+    const cnt = sets.armorMap[it.tier] || 0;
+    return `<div class="set-box"><div><b>防具+武器套装（严格同阶 · ${it.tier}阶 当前 ${cnt}/6 件）</b></div>` +
+      `<div class="${cnt>=3?'set-on':'set-off'}">${cnt>=3?'✅':'○'} 3件：攻/防 +8%</div>` +
+      `<div class="${cnt>=5?'set-on':'set-off'}">${cnt>=5?'✅':'○'} 5件：攻/防/血 +15%</div>` +
+      `<div class="${cnt>=6?'set-on':'set-off'}">${cnt>=6?'✅':'○'} 6件：攻/防/血 +22% · 卓越一击 +6%</div></div>`;
+  }
+  function getDerived() {
+    const bondPct = getBondPct();
+    let atk = 8 + state.str * 1.45 + (state.cls === 'dw' ? state.ene * 1.5 : 0) + (state.cls === 'elf' ? state.agi * 1.3 : 0);
+    let def = 4 + state.agi * 0.55, maxHp = 110 + state.lv * 14 + state.vit * 4, maxMp = 40 + state.lv * 6 + state.ene * 2.5;
+    let excRate = 0, dmgRed = 0, hpPct = 0, lifeKill = 0, manaKill = 0, zenPct = 0;
+    for (const s of Object.keys(state.equip)) {
+      const it = state.equip[s]; if (!it) continue;
+      const mult = 1 + (it.lvl || 0) * 0.14, ob = calcOptBonus(it);
+      atk += (it.atk || 0) * mult + ob.atk; def += (it.def || 0) * mult + ob.def; maxHp += (it.hp || 0) * mult + ob.hp;
+      if (it.luck) excRate += 5;
+      const rankMult = 1 + ((it.excRank || 1) - 1) * 0.25;
+      for (const e of (it.exc || [])) {
+        if (e.key === 'excRate') excRate += e.val * rankMult;
+        if (e.key === 'atkPct') atk *= (1 + (e.val * rankMult) / 100);
+        if (e.key === 'atkLv') atk += Math.floor(state.lv / 20) * 6 * rankMult;
+        if (e.key === 'lifeKill') lifeKill += e.val * rankMult;
+        if (e.key === 'manaKill') manaKill += e.val * rankMult;
+        if (e.key === 'dmgRed') dmgRed += e.val * rankMult;
+        if (e.key === 'hpPct') hpPct += e.val * rankMult;
+        if (e.key === 'zenPct') zenPct += e.val * rankMult;
+      }
+    }
+    const sets = calcStrictSets();
+    if (sets.armorCount >= 6) { atk *= 1.22; def *= 1.22; hpPct += 22; excRate += 6; }
+    else if (sets.armorCount >= 5) { atk *= 1.15; def *= 1.15; hpPct += 15; }
+    else if (sets.armorCount >= 3) { atk *= 1.08; def *= 1.08; }
+    if (sets.accCount >= 3) { excRate += 5; manaKill += 15; lifeKill += 15; }
+    else if (sets.accCount >= 2) { zenPct += 15; }
+    const bondMult = 1 + bondPct / 100;
+    return { atk: Math.floor(atk * bondMult), def: Math.floor(def * bondMult), maxHp: Math.floor(maxHp * (1 + hpPct / 100) * bondMult), maxMp: Math.floor(maxMp), excRate: Math.min(85, Math.floor(excRate)), dmgRed: Math.min(60, dmgRed), lifeKill: Math.floor(lifeKill), manaKill: Math.floor(manaKill), zenPct, setActive: sets.armorCount >= 3 || sets.accCount >= 2, sets, bondPct, excCritMult: 1.45 };
+  }
+  const getCurrentMap = () => MAPS.find(m => m.id === state.mapId) || MAPS[0];
+  function createMobUnit(name, isBoss, lv, hp, atk, def, exp, zen, tier) { return { name, isBoss, lv, maxHp: hp, hp, atk, def, exp, zen, tier }; }
+  function spawnMobPack(forceBoss = false) {
+    const rb = Number(state.rebirth || 0);
+    const rbHpMult = 1 + rb * 0.45, rbAtkMult = 1 + rb * 0.25, rbExpMult = 1 + rb * 0.15;
+    const m = getCurrentMap(), packSize = 3 + Math.floor(Math.random() * 4);
+    if (instance) {
+      const w = instance.wave || 1, diffCfg = DIFF_CFG[instance.diff] || DIFF_CFG.normal;
+      const lvScale = 1 + state.lv * 0.045;
+      const list = [];
+      const cappedLvScale = 1 + Math.min(state.lv, 120) * 0.018;
+      const isBC = instance.type === 'bc';
+      const baseCoeff = isBC ? 0.45 : 0.36;
+      const waveCurve = isBC ? (0.68 + w * 0.03) : (0.65 + w * 0.028);
+      const hpMult = diffCfg.hpMult ?? diffCfg.mult;
+      const atkMult = diffCfg.atkMult ?? diffCfg.mult;
+      for (let i = 0; i < packSize; i++) {
+        const isBoss = isBC && w >= 10 && i === 0;
+        const unitCoeff = isBoss ? baseCoeff * 1.45 : baseCoeff;
+        const defScale = isBoss ? 0.55 : 0.28;
+        list.push(createMobUnit(
+          isBoss ? '大天使守卫' : (isBC ? `血色守卫·${w}波` : `恶魔祭司·${w}波`),
+          isBoss, state.lv + w,
+          Math.floor(m.hp * lvScale * hpMult * (0.78 + w * 0.24) * (isBoss ? 1.9 : (i === 0 ? 1.12 : 0.68))),
+          Math.floor(m.atk * cappedLvScale * atkMult * waveCurve * unitCoeff),
+          Math.max(1, Math.floor(m.def * (1 + Math.min(state.lv, 120) * 0.012) * defScale)),
+          Math.floor(m.exp * 10.0), Math.floor(m.zen * 2.0), m.tier
+        ));
+      }
+      mobPack = list; return;
+    }
+    const isBossPack = forceBoss || (state.bossProgress >= BOSS_KILL_TARGET); if (isBossPack) state.bossProgress = 0;
+    const list = [];
+    for (let i = 0; i < packSize; i++) {
+      const isBoss = isBossPack && i === 0, baseName = isBoss ? m.boss : m.monsters[Math.floor(Math.random() * m.monsters.length)];
+      list.push(createMobUnit((isBossPack && !isBoss) ? `${m.boss}护卫` : baseName, isBoss, m.minLv + (isBoss ? 8 : Math.floor(Math.random() * 5)), Math.floor(m.hp * rbHpMult * (isBoss ? 3.1 : (isBossPack ? 1.05 : (i === 0 ? 1.15 : 0.72)))), Math.floor(m.atk * rbAtkMult * (isBoss ? 1.55 : 0.92)), Math.floor(m.def * rbAtkMult * (isBoss ? 1.25 : 0.95)), Math.floor(m.exp * rbExpMult * (isBoss ? 3.8 : 0.92)), Math.floor(m.zen * (isBoss ? 4.0 : 0.95)), m.tier));
+    }
+    mobPack = list;
+  }
+  function pruneDeathTimestamps(now = Date.now()) {
+    while (deathTimestamps.length && (now - deathTimestamps[0]) > REVIVE_WINDOW_MS) {
+      deathTimestamps.shift();
+    }
+  }
+  function triggerPlayerDeath() {
+    const now = Date.now();
+    pruneDeathTimestamps(now);
+    const chainIndex = deathTimestamps.length; // 0 for 1st death within 60s, 1 for 2nd, etc.
+    deathTimestamps.push(now);
+    const cdSec = Math.min(REVIVE_MAX_SEC, Math.round(REVIVE_BASE_SEC * Math.pow(2, chainIndex)));
+    reviveUntil = now + cdSec * 1000;
+    reviveSecRemaining = cdSec;
+    lastReviveChain = chainIndex + 1;
+    state.hp = 0;
+    const place = instance ? (instance.type === 'bc' ? '血色广场' : (instance.type === 'sheep' ? '美羊羊挑战' : '恶魔广场')) : '野外';
+    addLog(`💀 角色在${place}被怪物击杀！进入复活 CD ${cdSec} 秒（1分钟内第 ${lastReviveChain} 次阵亡，每次翻倍）。`, 'log-warn');
+    showBanner(`💀 ${place}阵亡！复活 CD ${cdSec}s（1分钟内第 ${lastReviveChain} 次）`);
+  }
+  function completeReviveIfReady(now = Date.now()) {
+    if (reviveUntil <= 0) return false;
+    if (now >= reviveUntil) {
+      const d = getDerived();
+      reviveUntil = 0;
+      reviveSecRemaining = 0;
+      state.hp = d.maxHp;
+      state.mp = Math.max(state.mp, Math.floor(d.maxMp * 0.5));
+      spawnMobPack();
+      addLog(instance ? '✨ 复活 CD 结束，角色已重返副本战场！' : '✨ 复活 CD 结束，角色已重返战场！', 'log-sys');
+      return true;
+    }
+    reviveSecRemaining = Math.max(1, Math.ceil((reviveUntil - now) / 1000));
+    return false;
+  }
+  function grantLevelsFromExp(expGain) {
+    state.exp += expGain;
+    while (state.exp >= expNeed(state.lv)) {
+      state.exp -= expNeed(state.lv); state.lv++; state.points += 5;
+      const nd = getDerived(); state.hp = nd.maxHp; state.mp = nd.maxMp;
+      addLog(`升级！达到 Lv.${state.lv}，获得 5 点自由属性点！`, 'log-sys');
+    }
+    syncClassPeak();
+  }
+  function handleDrop(mon, trackExpRate = true) {
+    const d = getDerived();
+    if (!instance) {
+      if (mon.isBoss) {
+        const bossBlessRate = 0.33, bossSoulRate = 0.30 * SOUL_DROP_MULT;
+        if (Math.random() < bossBlessRate) { state.bless++; addLog(`叮！${mon.name} 掉落【祝福宝石】！`, 'log-jewel'); playDing('jewel'); }
+        if (Math.random() < bossSoulRate) { state.soul++; addLog(`叮！${mon.name} 掉落【灵魂宝石】！`, 'log-jewel'); playDing('jewel'); }
+        if (Math.random() < 0.01) { state.chaos++; addLog(`★ 叮！${mon.name} 掉落【玛雅之石】！`, 'log-jewel'); showBanner('★ BOSS掉落：玛雅之石！'); playDing('exc'); }
+        if (mon.tier >= 4 && Math.random() < 0.25) { state.feather++; showBanner('★ 掉落稀有材料：洛克之羽！'); }
+        if (mon.tier >= 3) state.excEssence += 1;
+      } else {
+        const mobBlessRate = 0.0011, mobSoulRate = 0.001 * SOUL_DROP_MULT;
+        if (Math.random() < mobBlessRate) { state.bless++; addLog(`欧皇！小怪掉落【祝福宝石】！`, 'log-jewel'); playDing('jewel'); }
+        if (Math.random() < mobSoulRate) { state.soul++; addLog(`欧皇！小怪掉落【灵魂宝石】！`, 'log-jewel'); playDing('jewel'); }
+        if (Math.random() < 0.00001) { state.chaos++; addLog(`奇迹！小怪掉落【玛雅之石】！`, 'log-jewel'); showBanner('★ 小怪奇迹：玛雅之石！'); playDing('exc'); }
+      }
+    }
+    if (Math.random() < (mon.isBoss ? 0.95 : 0.14)) {
+      const slots = ['weapon','helm','armor','pants','gloves','boots','necklace','ring','ring2'];
+      const baseExcRate = mon.isBoss ? 0.65 : (0.04 + mon.tier * 0.006);
+      const excMult = mon.isBoss ? 0.40 : 0.20; // Boss降60% -> 0.4x, 小怪降80% -> 0.2x
+      const isExc = Math.random() < (baseExcRate * excMult);
+      let excCount = 0;
+      if (isExc) {
+        const dualRate = mon.isBoss ? 0.025 : 0.015; // Boss 2.5% / 小怪 1.5% (触发卓越后的双属性概率，进一步调优)
+        excCount = Math.random() < dualRate ? 2 : 1;
+      }
+      const it = makeItem(slots[Math.floor(Math.random() * slots.length)], mon.tier, excCount, Math.random() < 0.25, 0, 0, 1);
+      if (!isExc && state.settings.autoSellWhite) state.zen += itemSellPrice(it);
+      else if (state.bag.length < BAG_MAX) { state.bag.unshift(it); if (isExc) { playDing('exc'); addLog(`叮！掉落卓越【${it.name}】！`, 'log-exc'); showBanner(`✦ 卓越掉落：【${it.name}】`); } }
+    }
+    state.zen += Math.floor(mon.zen * (1 + d.zenPct / 100));
+    if (trackExpRate && !instance) recordExpSample(mon.exp);
+    grantLevelsFromExp(mon.exp);
+  }
+  function enterSheepBoss() {
+    checkDailyReset(state);
+    if (instance) { addLog('当前已在副本中！', 'log-warn'); return; }
+    if (state.sheep.free < 1) { addLog('今日春节神兽美羊羊免费次数已用完 (0/3)。', 'log-warn'); return; }
+    state.sheep.free--;
+    reviveUntil = 0; reviveSecRemaining = 0; deathTimestamps = [];
+    const nd = getDerived();
+    state.hp = nd.maxHp; state.mp = nd.maxMp;
+    instance = { type: 'sheep', diff: 'normal', leftSec: 30, kills: 0, wave: 1, dealtDmg: 0, lastPhase: 0, mates: [], mateMp: [0, 0] };
+    mobPack = [createMobUnit('春节神兽美羊羊', true, 300, state.sheep.hp, SHEEP_ATK, SHEEP_DEF, 0, 0, 6)];
+    switchTab('battle'); render(); saveState();
+    addLog(`🧨 开始挑战【春节神兽美羊羊】第${state.sheep.cycle}轮（限时30秒 · 无单场限伤 · 三段机制）！`, 'log-jewel');
+  }
+  function explodeSheepRewards() {
+    const rb = Number(state.rebirth || 0);
+    const bless = 6 + Math.floor(Math.random() * 5) + Math.floor(rb / 15);
+    const soul = 5 + Math.floor(Math.random() * 4) + Math.floor(rb / 20);
+    const life = 3 + Math.floor(Math.random() * 3);
+    const chaos = 1 + (Math.random() < 0.5 ? 1 : 0);
+    const ess = 20 + Math.floor(Math.random() * 11);
+    const feather = 2 + Math.floor(Math.random() * 3);
+    const shards = 25 + Math.floor(Math.random() * 16);
+    state.bless += bless; state.soul += soul; state.life += life; state.chaos += chaos;
+    state.excEssence += ess; state.feather += feather; state.archShard += shards;
+    const slots = ['weapon','helm','armor','pants','gloves','boots','necklace','ring','ring2'];
+    const lootNames = [];
+    for (let i = 0; i < 3; i++) {
+      if (state.bag.length >= BAG_MAX) break;
+      const slot = slots[Math.floor(Math.random() * slots.length)];
+      const excCnt = Math.random() < 0.35 ? 3 : (Math.random() < 0.65 ? 2 : 1);
+      const it = makeItem(slot, 6, excCnt, true, 0, 0, 1);
+      state.bag.unshift(it);
+      lootNames.push(`${it.name}(幸·${excCnt}卓)`);
+    }
+    state.sheep.cycle = (state.sheep.cycle || 1) + 1;
+    state.sheep.maxHp = SHEEP_MAX_HP;
+    state.sheep.hp = SHEEP_MAX_HP;
+    playDing('exc');
+    showBanner(`🎆 斩杀【春节神兽美羊羊】！满屏大爆：祝+${bless} 灵+${soul} 生+${life} 玛+${chaos} 羽+${feather} 碎片+${shards}`);
+    addLog(`🎆 斩杀【春节神兽美羊羊】大爆！祝+${bless} · 灵+${soul} · 生+${life} · 玛+${chaos} · 精华+${ess} · 羽毛+${feather} · 大天使碎片+${shards}` + (lootNames.length ? ` · 装备：${lootNames.join('、')}` : ''), 'log-exc');
+  }
+  function finishSheepAttempt(killed = false) {
+    if (!instance || instance.type !== 'sheep') return;
+    const dealt = instance.dealtDmg || 0;
+    const zen = Math.floor(dealt * 0.002 + 25000);
+    state.zen += zen;
+    if (killed || state.sheep.hp <= 0) {
+      explodeSheepRewards();
+    } else {
+      const pct = (state.sheep.hp / state.sheep.maxHp * 100).toFixed(1);
+      addLog(`🐑 本次美羊羊挑战结束：造成 ${dealt.toLocaleString()} 伤害，获 ${zen.toLocaleString()} 金币。美羊羊剩余血量 ${pct}%！`, 'log-sys');
+    }
+    instance = null; spawnMobPack(); render(); saveState();
+  }
+  function finishInstance() {
+    if (instance && instance.type === 'sheep') { finishSheepAttempt(false); return; }
+    if (!instance) return;
+    const { type, kills, wave, diff } = instance, m = getCurrentMap(), diffCfg = DIFF_CFG[diff] || DIFF_CFG.normal;
+    // 10个评分档位 (0-100分，按消灭波数计算)
+    const score = Math.min(100, wave * 10);
+    const tierMult = Math.max(1, Math.floor(score / 10)) * 0.22 + 0.8;
+    const totalMult = tierMult * diffCfg.mult;
+    const bonusZen = Math.floor(m.zen * 18 * totalMult);
+    const bonusExp = Math.floor(m.exp * 3.5 * Math.max(1, kills) * diffCfg.mult);
+    state.zen += bonusZen;
+    grantLevelsFromExp(bonusExp);
+    const rewardLog = [`评分${score}分(${Math.floor(score/10)}/10档)`, `+${bonusExp}经验`, `+${bonusZen}金`];
+
+    // v13.7 结算调优：60秒冲刺节奏下，高分给确定补给，避免“打完一轮空手而归”
+    const blessBonus = score >= 80 ? 1 : (score >= 40 && Math.random() < 0.65 ? 1 : 0);
+    const soulBonus = score >= 80 ? 1 : (score >= 50 && Math.random() < 0.60 ? 1 : 0);
+    const lifeBonus = score >= 60 && Math.random() < 0.65 ? 1 : 0;
+    if (blessBonus > 0) { state.bless += blessBonus; rewardLog.push(`祝+${blessBonus}`); }
+    if (soulBonus > 0) { state.soul += soulBonus; rewardLog.push(`灵+${soulBonus}`); }
+    if (lifeBonus > 0) { state.life += lifeBonus; rewardLog.push(`生+${lifeBonus}`); }
+    const essGain = diffCfg.ess + (score >= 70 ? 1 : 0);
+    if (essGain > 0) { state.excEssence += essGain; rewardLog.push(`精+${essGain}`); }
+    const featherRate = Math.min(1.0, diffCfg.featherRate + (score >= 80 ? 0.15 : 0));
+    if (Math.random() < featherRate) { state.feather++; rewardLog.push('羽毛+1'); }
+
+    if (type === 'bc') {
+      const shardGain = score >= 60 ? Math.max(1, Math.floor((score - 50) / 10)) : 0;
+      if (shardGain > 0) {
+        state.archShard += shardGain;
+        rewardLog.push(`大天使碎片+${shardGain}`);
+      }
+      if (score >= 90 && Math.random() < 0.15) { state.chaos++; rewardLog.push('玛雅+1!'); }
+    } else {
+      const dsBless = score >= 70 ? 1 : (Math.random() < 0.45 ? 1 : 0);
+      const dsSoul = score >= 70 ? 1 : (Math.random() < 0.35 ? 1 : 0);
+      if (dsBless > 0) { state.bless += dsBless; rewardLog.push(`祝+${dsBless}`); }
+      if (dsSoul > 0) { state.soul += dsSoul; rewardLog.push(`灵+${dsSoul}`); }
+      if (score >= 90 && Math.random() < 0.15) { state.chaos++; rewardLog.push('玛雅+1!'); }
+    }
+    playDing('exc');
+    showBanner(`★ ${type === 'bc' ? '血色广场' : '恶魔广场'} ${score}分 · 结算完成`);
+    addLog(`【${type === 'bc' ? '血色广场' : '恶魔广场'}·${diffCfg.label}】${rewardLog.join(' · ')}`, 'log-jewel');
+    instance = null; spawnMobPack(); render(); saveState();
+  }
+  function getCompanionSquad(clsKey) {
+    const all = [
+      { key: 'dk', badge: '剑', name: '黑骑士', role: '压 Boss', skill: '霹雳回旋斩', focus: 'boss' },
+      { key: 'dw', badge: '魔', name: '魔导师', role: '聚怪清杂', skill: '黑龙波', focus: 'aoe' },
+      { key: 'elf', badge: '弓', name: '圣射手', role: '压 Boss', skill: '多重箭', focus: 'boss' }
+    ];
+    const mates = all.filter(x => x.key !== clsKey);
+    // Ensure one focuses AOE clear and the other focuses Boss pressure
+    if (clsKey === 'dw') {
+      mates[0].role = '压 Boss'; mates[0].focus = 'boss';
+      mates[1].role = '聚怪清杂'; mates[1].focus = 'aoe';
+    } else if (clsKey === 'dk') {
+      mates[0].role = '聚怪清杂'; mates[0].focus = 'aoe';
+      mates[1].role = '压 Boss'; mates[1].focus = 'boss';
+    } else {
+      mates[0].role = '聚怪清杂'; mates[0].focus = 'aoe';
+      mates[1].role = '压 Boss'; mates[1].focus = 'boss';
+    }
+    return mates;
+  }
+  function enterDungeon(type) {
+    checkDailyReset(state);
+    if (instance) { addLog('当前已在副本中！', 'log-warn'); return; }
+    if (type === 'bc') {
+      if (state.bcFree < 1) { addLog('今日血色广场免费次数已用完。', 'log-warn'); return; }
+      state.bcFree--;
+    } else {
+      if (state.dsFree < 1) { addLog('今日恶魔广场免费次数已用完。', 'log-warn'); return; }
+      state.dsFree--;
+    }
+    const mates = getCompanionSquad(state.cls);
+    instance = { type, diff: state.dungeonDiff || 'normal', leftSec: 60, kills: 0, wave: 1, mates, mateMp: [50, 50] };
+    spawnMobPack(); switchTab('battle'); render(); saveState();
+  }
+  function stepBattle() {
+    const now = Date.now();
+    if (reviveUntil > 0) {
+      if (!completeReviveIfReady(now)) { render(); return; }
+    }
+    if (!mobPack || mobPack.length === 0) spawnMobPack();
+    const d = getDerived(), cls = CLASSES[state.cls]; if (state.hp <= 0) state.hp = d.maxHp;
+    const isAoeSkill = state.mp >= d.maxMp; let skillMult = 1;
+    if (isAoeSkill) { state.mp = 0; skillMult = state.cls === 'dw' ? 1.12 : (state.cls === 'dk' ? 1.05 : 0.96); if (state.cls === 'elf') state.hp = Math.min(d.maxHp, state.hp + Math.floor(d.maxHp * 0.14)); triggerClassAoeVisual(state.cls); spawnFloatText(`★ ${cls.skill} AOE!`, 'float-skill', 'mon'); } else state.mp = Math.min(d.maxMp, state.mp + 14);
+    const isSheepMode = !!(instance && instance.type === 'sheep');
+    const targets = isSheepMode ? [mobPack[0]] : (isAoeSkill ? mobPack : [mobPack[0]]);
+    const defeated = []; let totalExp = 0;
+    const getSheepPhase = () => {
+      const lostRatio = 1 - (state.sheep.hp / Math.max(1, state.sheep.maxHp));
+      if (lostRatio > 0.90) return 3;
+      if (lostRatio >= 0.30) return 2;
+      return 1;
+    };
+    for (const tgt of targets) {
+      if (!tgt || tgt.hp <= 0) continue;
+      const isSheep = !!(instance && instance.type === 'sheep');
+      const sheepPhase = isSheep ? getSheepPhase() : 0;
+      const sheepDefFactor = sheepPhase === 1 ? 0.08 : (sheepPhase === 2 ? 1.25 : 0.65);
+      const isExcHit = Math.random() * 100 < d.excRate, defFactor = instance ? (isSheep ? sheepDefFactor : 0.08) : 0.45, instDmgMult = instance ? (isSheep ? 1.0 : ((DIFF_CFG[instance.diff] && DIFF_CFG[instance.diff].dungeonDmgMult) || 2.4)) : 1.0;
+      const sheepMult = isSheep ? (sheepPhase === 1 ? 3.5 : (sheepPhase === 2 ? 1.35 : 2.2)) : 1.0;
+      let dmg = Math.max(1, Math.floor((d.atk - tgt.def * defFactor) * (0.9 + Math.random() * 0.2) * skillMult * instDmgMult * sheepMult * (isExcHit ? d.excCritMult : 1)));
+      if (isSheep) {
+        instance.dealtDmg = (instance.dealtDmg || 0) + dmg;
+        state.sheep.hp = Math.max(0, state.sheep.hp - dmg);
+        tgt.hp = state.sheep.hp;
+        const nextPhase = getSheepPhase();
+        if (nextPhase !== instance.lastPhase) {
+          instance.lastPhase = nextPhase;
+          if (nextPhase === 2) {
+            playDing('jewel');
+            showBanner('🛡️ 美羊羊发怒！施展【金钟罩】防御大增！');
+            addLog('🛡️ 美羊羊掉血达30%，施展【金钟罩】护盾，防御大幅提升！', 'log-jewel');
+          } else if (nextPhase === 3) {
+            playDing('exc');
+            showBanner('🔥 美羊羊掉血超90%！进入【红色狂暴】攻击暴涨！');
+            addLog('🔥 美羊羊掉血超90%，进入【红色狂暴】状态，反击伤害暴涨！', 'log-warn');
+          }
+        }
+        if (dmg > 0) {
+          const sr = document.getElementById('sheepRunner');
+          if (sr) { sr.classList.add('hit'); setTimeout(() => sr.classList.remove('hit'), 180); }
+        }
+        if (state.sheep.hp <= 0) { finishSheepAttempt(true); return; }
+      }
+      if (!isSheep) tgt.hp -= dmg; spawnFloatText(isExcHit ? `卓越 -${dmg}` : `-${dmg}`, isExcHit ? 'float-exc' : 'float-dmg', 'mon');
+      if (tgt.hp <= 0) { defeated.push(tgt); totalExp += tgt.exp; if (d.lifeKill > 0) state.hp = Math.min(d.maxHp, state.hp + d.lifeKill); if (d.manaKill > 0) state.mp = Math.min(d.maxMp, state.mp + d.manaKill); }
+    }
+    shakeBox('stageMonBox');
+    const allDead = [...defeated];
+    if (defeated.length > 0) {
+      mobPack = mobPack.filter(m => m.hp > 0);
+      for (const dead of defeated) {
+        state.killCount++;
+        if (instance) { instance.kills++; if (instance.kills % 3 === 0) instance.wave++; }
+        else state.bossProgress = Math.min(BOSS_KILL_TARGET, state.bossProgress + 1);
+        handleDrop(dead, true);
+      }
+      if (mobPack.length === 0) spawnMobPack();
+    }
+    if (instance && instance.type !== 'sheep' && mobPack.length > 0) {
+      const mates = instance.mates || getCompanionSquad(state.cls);
+      instance.mateMp = instance.mateMp || [50, 50];
+      const defFactor = 0.08;
+      const instDmgMult = (DIFF_CFG[instance.diff] && DIFF_CFG[instance.diff].dungeonDmgMult) || 2.4;
+      const mateDead = [];
+      mates.forEach((mate, idx) => {
+        if (mobPack.length === 0) return;
+        instance.mateMp[idx] = (instance.mateMp[idx] || 0) + 34;
+        const useSkill = instance.mateMp[idx] >= 100;
+        if (useSkill) instance.mateMp[idx] = 0;
+        const mateAtk = d.atk * 0.80;
+        let targets = [];
+        if (mate.focus === 'aoe') {
+          targets = useSkill ? mobPack.slice(0, 4) : [mobPack[mobPack.length - 1]];
+        } else {
+          const bossIdx = mobPack.findIndex(u => u.isBoss);
+          targets = [bossIdx >= 0 ? mobPack[bossIdx] : mobPack[0]];
+        }
+        const mult = useSkill ? (mate.focus === 'aoe' ? 1.15 : 1.32) : 0.85;
+        for (const tgt of targets) {
+          if (!tgt || tgt.hp <= 0) continue;
+          const dmg = Math.max(1, Math.floor((mateAtk - tgt.def * defFactor) * (0.92 + Math.random() * 0.16) * mult * instDmgMult));
+          tgt.hp -= dmg;
+          spawnFloatText(`${mate.badge} -${dmg}`, useSkill ? 'float-skill' : 'float-dmg', 'mon');
+          if (tgt.hp <= 0 && !mateDead.includes(tgt)) mateDead.push(tgt);
+        }
+      });
+      if (mateDead.length > 0) {
+        mobPack = mobPack.filter(m => m.hp > 0);
+        for (const dead of mateDead) {
+          state.killCount++;
+          instance.kills++;
+          if (instance.kills % 3 === 0) instance.wave++;
+          handleDrop(dead, false);
+          allDead.push(dead);
+        }
+        if (mobPack.length === 0) spawnMobPack();
+      }
+    }
+    if (allDead.length > 0) {
+      addLog(`${isAoeSkill ? `[AOE·${cls.skill}] ` : ''}击杀 ${allDead.map(x => (x.isBoss ? '👑' : '') + x.name).join('、')}，+${totalExp} 经验`, allDead.some(x => x.isBoss) ? 'log-jewel' : (isAoeSkill ? 'log-exc' : ''));
+    } else {
+      const isSheep = !!(instance && instance.type === 'sheep');
+      const lostRatio = isSheep ? (1 - state.sheep.hp / Math.max(1, state.sheep.maxHp)) : 0;
+      const sheepAtkMult = lostRatio > 0.90 ? 1.45 : (lostRatio >= 0.30 ? 0.65 : 0.22);
+      const aliveCount = mobPack.length, avgAtk = mobPack.reduce((s, x) => s + x.atk, 0) / aliveCount, mdmg = Math.max(1, Math.floor((avgAtk * (isSheep ? sheepAtkMult : Math.min(2.2, 1 + (aliveCount - 1) * 0.22)) - d.def * 0.65) * (1 - d.dmgRed / 100)));
+      state.hp = Math.max(0, state.hp - mdmg); shakeBox('stageHeroBox'); spawnFloatText(`-${mdmg} (×${aliveCount})`, 'float-hurt', 'hero');
+      if (state.hp <= 0) {
+        triggerPlayerDeath();
+        render();
+        return;
+      }
+    }
+    render();
+  }
+  function findSelected() { if (state.selectedId == null) return null; for (const s of Object.keys(state.equip)) if (state.equip[s] && state.equip[s].id === state.selectedId) return { item: state.equip[s], where: 'equip', slot: s }; const idx = state.bag.findIndex(x => x.id === state.selectedId); return idx >= 0 ? { item: state.bag[idx], where: 'bag', idx } : null; }
+  function switchTab(name) { document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active')); const t = document.getElementById('tab-' + name); if (t) t.classList.add('active'); document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name)); }
+  const getGlowClass = (lvl) => lvl >= 15 ? 'glow-prismatic' : (lvl >= 13 ? 'glow-god' : (lvl >= 10 ? 'glow-high' : (lvl >= 7 ? 'glow-mid' : (lvl >= 1 ? 'glow-low' : ''))));
+  function getInBoxSweepFx(lvl, mode) {
+    const lv = Number(lvl || 0);
+    if (lv < 1 || mode === 'none') return '';
+    if (lv < 7) return `<div class="slot-fx-inner"></div>`;
+    const rune = `<div class="slot-fx-rune"></div>`;
+    if (mode === 'bag-selected') {
+      const selCanvas = lv >= 7 ? `<canvas class="slot-fx-canvas" data-fx-lv="${lv}" width="128" height="128"></canvas>` : '';
+      return `${rune}<div class="slot-fx-inner"><div class="slot-fx-sweep"></div></div>${selCanvas}`;
+    }
+    const sparks = lv >= 10 ? `<div class="slot-fx-sparks"><span class="slot-fx-spark"></span><span class="slot-fx-spark"></span><span class="slot-fx-spark"></span><span class="slot-fx-spark"></span></div>` : '';
+    const rings = `<div class="slot-fx-core"></div>`;
+    const canvas = `<canvas class="slot-fx-canvas" data-fx-lv="${lv}" width="128" height="128"></canvas>`;
+    return `${rune}<div class="slot-fx-inner">${rings}<div class="slot-fx-sweep"></div>${sparks}</div>${canvas}`;
+  }
+  function renderItemSlot(it, isSelected, isBag) {
+    const lv = Number(it.lvl || 0);
+    const checked = isBag && multiMode && multiSelected.has(it.id);
+    const fxMode = !isBag ? 'equip' : (lv >= 7 ? 'bag-selected' : (lv >= 1 ? 'low' : 'none'));
+    const hasFx = (fxMode === 'equip' && lv >= 7) || (fxMode === 'bag-selected' && lv >= 7);
+    const cls = ['item-slot', getGlowClass(lv), hasFx ? 'fx-active' : '', isSelected && !multiMode ? 'selected' : '', checked ? 'multi-checked' : '', (it.exc && it.exc.length) ? 'is-exc' : ''].filter(Boolean).join(' ');
+    const tagRight = it.luck ? `<span class="item-luck-dot">幸</span>` : ((it.opt || 0) > 0 ? `<span class="item-luck-dot" style="color:var(--opt-amber)">追${it.opt}</span>` : '');
+    const fxHtml = getInBoxSweepFx(it.lvl || 0, fxMode);
+    return `<div class="${cls}" data-item-id="${it.id}" data-where="${isBag ? 'bag' : 'equip'}">${fxHtml}${it.lvl > 0 ? `<span class="item-lvl-badge">+${it.lvl}</span>` : ''}${tagRight}${checked ? `<span class="item-check-badge">✓</span>` : ''}${getItemSvg(it)}<div class="item-mini-name">${it.name}</div></div>`;
+  }
+  function renderSingleCard(it, badgeText, badgeCls, base) { const st = calcEffectiveStats(it), old = base ? calcEffectiveStats(base) : null; return `<div class="compare-col ${base ? 'is-selected-col' : ''}"><span class="compare-tag ${badgeCls}">${badgeText}</span><div style="font-weight:700;color:${it.exc && it.exc.length?'var(--exc-green)':'var(--gold-bright)'}">${it.lvl>0?'+'+it.lvl+' ':''}${it.name}${(it.opt||0)>0?' 追'+it.opt:''}</div><div>攻击: <b>${st.atk}</b>${old?formatDiff(st.atk,old.atk):''}</div><div>防御: <b>${st.def}</b>${old?formatDiff(st.def,old.def):''}</div><div>生命: <b>${st.hp}</b>${old?formatDiff(st.hp,old.hp):''}</div>${formatItemAffixes(it)}</div>`; }
+  function clampBagPage() { bagPage = Math.max(1, Math.min(2, Math.min(bagPage, Math.max(1, Math.ceil(state.bag.length / BAG_PAGE_SIZE))))); }
+
+  function consumeJewels(amount, item) {
+    let rem = amount;
+    const used = [];
+    if (state.bless > 0 && rem > 0) { const take = Math.min(state.bless, rem); state.bless -= take; item.spentBless = (item.spentBless || 0) + take; rem -= take; used.push(`祝×${take}`); }
+    if (state.soul > 0 && rem > 0) { const take = Math.min(state.soul, rem); state.soul -= take; item.spentSoul = (item.spentSoul || 0) + take; rem -= take; used.push(`灵×${take}`); }
+    return used;
+  }
+  function doEnhance(item) {
+    const target = (item.lvl || 0) + 1;
+    const rule = ENHANCE_RULES[target];
+    if (!rule) return;
+    const [baseRate, luckRate, stoneCost, mayaCost, dropOnFail] = rule;
+    if (state.bless < stoneCost || state.chaos < mayaCost) {
+      const lack = [];
+      if (state.bless < stoneCost) lack.push(`祝福宝石 ${state.bless}/${stoneCost}`);
+      if (mayaCost > 0 && state.chaos < mayaCost) lack.push(`玛雅之石 ${state.chaos}/${mayaCost}`);
+      setChaosFeedback(`材料不足！+${item.lvl}→+${target} 需要 ${lack.join('、')}（当前灵魂宝石 ${state.soul} 仅作备用提示，不顶替祝福）。`, 'warn');
+      render(); return;
+    }
+    const used = consumeJewels(stoneCost, item);
+    if (mayaCost > 0) { state.chaos -= mayaCost; item.spentChaos = (item.spentChaos || 0) + mayaCost; used.push(`玛雅×${mayaCost}`); }
+    const rate = item.luck ? luckRate : baseRate;
+    if (Math.random() < rate) {
+      item.lvl = target;
+      playDing(target >= 10 ? 'exc' : 'jewel');
+      setChaosFeedback(`强化成功！${item.name} 升至 +${item.lvl}（消耗 ${used.join('、')}）`, 'ok');
+    } else {
+      if (dropOnFail) item.lvl = Math.max(0, item.lvl - 1);
+      setChaosFeedback(`强化失败（成功率 ${Math.round(rate * 100)}%）：${item.name} ${dropOnFail ? '回退至 +' + item.lvl : '等级未变'}（消耗 ${used.join('、')}）。`, 'warn');
+    }
+    render(); saveState();
+  }
+
+  function render() {
+    checkDailyReset(state);
+    const d = getDerived(), m = getCurrentMap(), c = CLASSES[state.cls];
+    document.getElementById('uiClassBadge').textContent = c.badge; document.getElementById('uiHeroLv').textContent = `Lv.${state.lv}`; document.getElementById('uiHeroSub').textContent = `${m.name} · 杀${state.killCount}`;
+    ['zen','bless','soul','chaos','life','excEssence','archShard'].forEach(k => { const el = document.getElementById('ui' + k[0].toUpperCase() + k.slice(1)); if (el) el.textContent = state[k]; });
+    document.getElementById('uiExcEssenceInline').textContent = state.excEssence;
+    document.getElementById('uiArchShardInline').textContent = state.archShard;
+    document.getElementById('uiBcFree').textContent = state.bcFree; document.getElementById('uiDsFree').textContent = state.dsFree;
+    document.getElementById('btnEnterBC').disabled = !!instance || state.bcFree < 1; document.getElementById('btnEnterDS').disabled = !!instance || state.dsFree < 1;
+    document.getElementById('btnCraftArchangel').disabled = state.archShard < ARCHANGEL_SHARDS_REQ || state.bag.length >= BAG_MAX;
+    document.getElementById('uiFeather').textContent = state.feather;
+    document.getElementById('stageHeroName').textContent = `${c.badge} · ${c.skill}`; document.getElementById('stageHeroStat').textContent = `攻 ${d.atk} · 防 ${d.def}`;
+    const hpPct = Math.max(0, Math.min(100, Math.round(state.hp / d.maxHp * 100))), mpPct = Math.max(0, Math.min(100, Math.round(state.mp / d.maxMp * 100)));
+    document.getElementById('stageHeroHpBar').style.width = hpPct + '%'; document.getElementById('stageHeroHpText').textContent = `${Math.floor(state.hp)}/${d.maxHp}`;
+    document.getElementById('orbHpFill').style.height = hpPct + '%'; document.getElementById('orbHpTxt').textContent = hpPct + '%';
+    document.getElementById('orbMpFill').style.height = mpPct + '%'; document.getElementById('orbMpTxt').textContent = mpPct + '%';
+    document.getElementById('instanceHud').classList.toggle('show', !!instance); document.getElementById('btnExitInstance').style.display = instance ? '' : 'none';
+    const squadEl = document.getElementById('companionSquad');
+    if (squadEl) {
+      squadEl.classList.toggle('show', !!instance);
+      if (instance) {
+        const mates = instance.mates || getCompanionSquad(state.cls);
+        instance.mates = mates;
+        instance.mateMp = instance.mateMp || [50, 50];
+        squadEl.innerHTML = mates.map((mate, i) => {
+          const mpVal = Math.max(0, Math.min(100, instance.mateMp[i] || 0));
+          return `<div class="companion-card"><div class="companion-badge">${mate.badge}</div><div class="companion-meta"><div class="companion-name">${mate.name} · ${mate.skill}</div><div class="companion-role">召唤伴随 · ${mate.role} (80%)</div><div class="companion-mp"><div class="companion-mp-fill" style="width:${mpVal}%"></div></div></div></div>`;
+        }).join('');
+      } else {
+        squadEl.innerHTML = '';
+      }
+    }
+    const reviveHud = document.getElementById('reviveHud'), isDead = reviveUntil > Date.now();
+    if (reviveHud) {
+      reviveHud.classList.toggle('show', isDead);
+      if (isDead) {
+        const remSec = Math.max(1, Math.ceil((reviveUntil - Date.now()) / 1000));
+        document.getElementById('reviveTimer').textContent = remSec + 's';
+        document.getElementById('reviveDetail').textContent = `(1分钟内第 ${lastReviveChain} 次阵亡，每次翻倍)`;
+      }
+    }
+    document.getElementById('btnFightNow').disabled = isDead;
+    document.getElementById('btnSummonBoss').disabled = isDead || !!instance;
+    if (instance) { const dl = (DIFF_CFG[instance.diff] || DIFF_CFG.normal).label; const estScore = Math.min(100, instance.wave * 10); const bcShardTip = instance.type === 'bc' ? ` · 碎片${estScore >= 60 ? '+' + Math.floor((estScore - 50) / 10) : '0(60分起)'}` : ''; document.getElementById('instTitle').textContent = instance.type === 'bc' ? `🏰 血色广场(${dl})` : `🔥 恶魔广场(${dl})`; document.getElementById('instTimer').textContent = `${Math.floor(instance.leftSec / 60)}:${String(instance.leftSec % 60).padStart(2, '0')}`; document.getElementById('instDetail').textContent = `波次 ${instance.wave} (预估${estScore}分${bcShardTip}) · 击杀 ${instance.kills}`;
+      const mates = instance.mates || getCompanionSquad(state.cls);
+      const compEl = document.getElementById('instCompanions');
+      if (compEl) compEl.textContent = '伴随伙伴(80%能力)：' + mates.map(x => `${x.badge}·${x.name}[${x.role}]`).join('  +  '); }
+    const aliveMobs = (mobPack || []).filter(x => x.hp > 0);
+    document.getElementById('mobPackTitle').textContent = instance ? '副本怪群' : (aliveMobs.some(x => x.isBoss) ? '👑 首领聚怪' : '聚怪阵型');
+    document.getElementById('mobPackCount').textContent = `${aliveMobs.length}/6`;
+    document.getElementById('mobPackGrid').innerHTML = aliveMobs.map((u, idx) => `<div class="mob-cell ${idx === 0 ? 'is-lead' : ''} ${u.isBoss ? 'is-boss' : ''}"><div class="mob-cell-name">${u.isBoss ? '👑 ' : (idx === 0 ? '▸ ' : '')}${u.name}</div><div class="mob-cell-hp">Lv.${u.lv} · ${u.hp}/${u.maxHp}</div><div class="mob-bar"><div class="mob-bar-fill" style="width:${Math.max(0,Math.min(100,Math.round(u.hp/u.maxHp*100)))}%"></div></div></div>`).join('');
+    const expRate = getExpPerHourText(); document.getElementById('uiExpPerHour').textContent = expRate.rate; document.getElementById('uiExpSample').textContent = expRate.sample;
+    document.getElementById('bossProgressText').textContent = `Boss 进度：${state.bossProgress} / ${BOSS_KILL_TARGET}`; document.getElementById('bossNextName').textContent = `区域Boss：${m.boss}`;
+    document.getElementById('bossProgressBar').style.width = Math.min(100, Math.round(state.bossProgress / BOSS_KILL_TARGET * 100)) + '%';
+    document.getElementById('bossDropsInfo').innerHTML = `<b>${m.boss} 专属掉落：</b>${m.bossDropText}`;
+    const totalPct = Math.min(100, state.exp / expNeed(state.lv) * 100);
+    document.getElementById('expBar').innerHTML = Array.from({ length: 10 }, (_, i) => `<div class="exp-seg"><div class="exp-seg-fill" style="width:${Math.max(0,Math.min(100,(totalPct-i*10)*10))}%"></div></div>`).join('');
+    document.getElementById('uiPoints').textContent = state.points; document.getElementById('stStr').textContent = state.str; document.getElementById('stAgi').textContent = state.agi; document.getElementById('stVit').textContent = state.vit; document.getElementById('stEne').textContent = state.ene;
+    document.getElementById('bondText').textContent = `三职羁绊 +${d.bondPct}%`;
+    document.getElementById('derivedStats').innerHTML = `<div class="stat-row"><span>攻击力</span><b>${d.atk}</b></div><div class="stat-row"><span>防御力</span><b>${d.def}</b></div><div class="stat-row"><span>最大生命</span><b>${d.maxHp}</b></div><div class="stat-row"><span>卓越一击</span><b>${d.excRate}%</b></div>`;
+    document.getElementById('setBonusText').textContent = `防武${d.sets.armorTier?d.sets.armorTier+'阶':''}${d.sets.armorCount}/6 · 饰品${d.sets.accTier?d.sets.accTier+'阶':''}${d.sets.accCount}/3`;
+    document.getElementById('equipGrid').innerHTML = Object.keys(SLOT_NAMES).map(s => { const it = state.equip[s]; return `<div>${it ? renderItemSlot(it, state.selectedId === it.id, false) : `<div class="item-slot" style="opacity:0.45"><div class="hint">${SLOT_NAMES[s]}</div></div>`}<div class="slot-label">${SLOT_NAMES[s]}</div></div>`; }).join('');
+    clampBagPage();
+    document.getElementById('bagCount').textContent = state.bag.length; document.getElementById('bagMaxLabel').textContent = BAG_MAX;
+    const startIdx = (bagPage - 1) * BAG_PAGE_SIZE;
+    document.getElementById('bagGrid').innerHTML = state.bag.slice(startIdx, startIdx + BAG_PAGE_SIZE).map(it => renderItemSlot(it, state.selectedId === it.id, true)).join('');
+    document.getElementById('bagPageInfo').textContent = `第 ${bagPage} / 2 页`;
+    document.getElementById('btnBagPrev').disabled = bagPage <= 1; document.getElementById('btnBagNext').disabled = bagPage >= 2;
+    document.getElementById('btnBagPage1').classList.toggle('btn-blue', bagPage === 1); document.getElementById('btnBagPage2').classList.toggle('btn-blue', bagPage === 2);
+    document.getElementById('multiToolbar').classList.toggle('show', multiMode); document.getElementById('btnToggleMulti').textContent = multiMode ? '退出多选' : '多选出售';
+    let selCnt = 0, selGold = 0; for (const it of state.bag) if (multiSelected.has(it.id)) { selCnt++; selGold += itemSellPrice(it); }
+    document.getElementById('multiCount').textContent = selCnt; document.getElementById('multiGold').textContent = selGold;
+    const sel = findSelected(), detailEl = document.getElementById('itemDetailCard'), chaosEl = document.getElementById('chaosTargetInfo');
+    if (sel) {
+      const it = sel.item, st = calcEffectiveStats(it);
+      const nextRule = ENHANCE_RULES[(it.lvl || 0) + 1];
+      const nextHint = nextRule ? `<div class="hint">下一级 +${(it.lvl||0)+1}：成功率 ${Math.round((it.luck?nextRule[1]:nextRule[0])*100)}% · 需祝福×${nextRule[2]}${nextRule[3]?' + 玛雅×'+nextRule[3]:''}</div>` : '<div class="hint">已达 +15 满级</div>';
+      const info = `<div class="detail-box"><div style="font-weight:700;color:${it.exc && it.exc.length?'var(--exc-green)':'var(--gold-bright)'}">${it.lvl>0?'+'+it.lvl+' ':''}${it.name}${(it.opt||0)>0?' 追'+it.opt:''}</div><div>攻+${st.atk} 防+${st.def} 血+${st.hp}</div>${formatItemAffixes(it)}${nextHint}</div>`;
+      detailEl.innerHTML = (sel.where === 'bag' ? `<div class="compare-grid">${renderSingleCard(it,'背包选中','tag-bag',state.equip[it.slot])}${state.equip[it.slot]?renderSingleCard(state.equip[it.slot],'当前穿戴','tag-eq',null):'<div class="compare-col hint">当前槽位空置</div>'}</div><div class="row-actions"><button class="btn-sm btn-green" type="button" data-action="equip">穿戴替换</button><button class="btn-sm btn-danger" type="button" data-action="sell">出售(+${itemSellPrice(it)}金)</button></div>` : info + `<div class="row-actions"><button class="btn-sm" type="button" data-action="unequip">卸下</button></div>`) + renderSetDetailHtml(it);
+      chaosEl.innerHTML = info;
+    } else {
+      detailEl.innerHTML = '<div class="hint">点击任意装备查看属性与对比。</div>';
+      chaosEl.innerHTML = '<div class="hint">请先在「背包」中点击选中一件装备。</div>';
+    }
+    const fbEl = document.getElementById('chaosFeedback'); if (lastChaosMsg) { fbEl.textContent = lastChaosMsg; fbEl.className = 'feedback-bar' + (lastChaosKind ? ' ' + lastChaosKind : ''); }
+    document.getElementById('btnUpgradeLife').disabled = !sel || (sel.item.opt || 0) >= OPT_MAX || state.life < 1;
+    document.getElementById('btnSalvageExc').disabled = !sel || sel.where !== 'bag';
+    document.getElementById('btnBuyBless').disabled = state.zen < GOLD_BLESS_COST;
+    document.getElementById('btnBuySoul').disabled = state.zen < GOLD_SOUL_COST;
+    document.getElementById('btnBuyChaos').disabled = state.zen < GOLD_CHAOS_COST;
+    const isSheep = !!(instance && instance.type === 'sheep');
+    document.getElementById('sheepTrack')?.classList.toggle('show', isSheep);
+    if (isSheep) {
+      const lostRatio = 1 - (state.sheep.hp / Math.max(1, state.sheep.maxHp));
+      const isEnrage = lostRatio > 0.90;
+      const isShield = !isEnrage && lostRatio >= 0.30;
+      const sr = document.getElementById('sheepRunner');
+      sr?.classList.toggle('enrage', isEnrage);
+      sr?.classList.toggle('shielded', isShield);
+      const lbl = document.getElementById('sheepPhaseLabel');
+      if (lbl) {
+        lbl.textContent = isEnrage
+          ? '🔥 春节神兽美羊羊 · 红色狂暴(攻x1.45)'
+          : (isShield ? '🛡️ 春节神兽美羊羊 · 金钟罩(防x1.25)' : '🧨 春节神兽美羊羊 · 阶段1 轻松期');
+      }
+    }
+    if (document.getElementById('uiSheepFree')) document.getElementById('uiSheepFree').textContent = state.sheep.free;
+    if (document.getElementById('uiSheepCycle')) document.getElementById('uiSheepCycle').textContent = state.sheep.cycle;
+    if (document.getElementById('uiSheepHp')) document.getElementById('uiSheepHp').textContent = `${state.sheep.hp.toLocaleString()} / ${state.sheep.maxHp.toLocaleString()}`;
+    if (document.getElementById('uiSheepPct')) document.getElementById('uiSheepPct').textContent = (state.sheep.hp / state.sheep.maxHp * 100).toFixed(1) + '%';
+    if (document.getElementById('btnEnterSheep')) document.getElementById('btnEnterSheep').disabled = !!instance || state.sheep.free < 1;
+    if (document.getElementById('uiRebirthBadge')) document.getElementById('uiRebirthBadge').textContent = `${state.rebirth || 0}转`;
+    if (document.getElementById('btnRebirth')) {
+      document.getElementById('btnRebirth').textContent = `转生 (需Lv.${REBIRTH_REQ_LV} · ${state.rebirth || 0}/${REBIRTH_MAX}转)`;
+      document.getElementById('btnRebirth').disabled = state.lv < REBIRTH_REQ_LV || (state.rebirth || 0) >= REBIRTH_MAX;
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const nav = e.target.closest('.nav-btn[data-tab]'); if (nav) { switchTab(nav.dataset.tab); return; }
+    const slot = e.target.closest('.item-slot[data-item-id]'); if (slot) { const id = Number(slot.dataset.itemId); if (multiMode && slot.dataset.where === 'bag') { multiSelected.has(id) ? multiSelected.delete(id) : multiSelected.add(id); } else state.selectedId = id; render(); return; }
+    const actBtn = e.target.closest('button[data-action]'); if (!actBtn) return; const act = actBtn.dataset.action;
+    if (act === 'switch-class') { state.cls = actBtn.dataset.cls; syncClassPeak(); render(); saveState(); }
+    else if (act === 'add-stat') { const n = actBtn.dataset.val === 'all' ? state.points : Math.min(state.points, Number(actBtn.dataset.val || 1)); if (n > 0) { state[actBtn.dataset.stat] += n; state.points -= n; render(); saveState(); } }
+    else if (act === 'reset-stats') { const c = CLASSES[state.cls]; state.points += (state.str-c.str)+(state.agi-c.agi)+(state.vit-c.vit)+(state.ene-c.ene); state.str=c.str; state.agi=c.agi; state.vit=c.vit; state.ene=c.ene; render(); saveState(); }
+    else if (act === 'equip') {
+      const s = findSelected(); if (!s || s.where !== 'bag') return;
+      let targetSlot = s.item.slot;
+      if (s.item.slot === 'ring' || s.item.slot === 'ring2') {
+        if (!state.equip.ring) targetSlot = 'ring';
+        else if (!state.equip.ring2) targetSlot = 'ring2';
+        else {
+          const r1 = calcEffectiveStats(state.equip.ring), r2 = calcEffectiveStats(state.equip.ring2);
+          const p1 = r1.atk + r1.def + r1.hp, p2 = r2.atk + r2.def + r2.hp;
+          targetSlot = p1 <= p2 ? 'ring' : 'ring2';
+        }
+      }
+      const old = state.equip[targetSlot];
+      state.equip[targetSlot] = s.item;
+      state.bag.splice(s.idx, 1);
+      multiSelected.delete(s.item.id);
+      if (old) state.bag.push(old);
+      addLog(`已穿戴【${s.item.name}】至${SLOT_NAMES[targetSlot]}。`, 'log-sys');
+      render(); saveState();
+    }
+    else if (act === 'unequip') { const s = findSelected(); if (!s || s.where !== 'equip' || state.bag.length >= BAG_MAX) return; state.bag.unshift(s.item); delete state.equip[s.slot]; render(); saveState(); }
+    else if (act === 'sell') { const s = findSelected(); if (!s || s.where !== 'bag') return; state.zen += itemSellPrice(s.item); multiSelected.delete(s.item.id); state.bag.splice(s.idx, 1); state.selectedId = null; render(); saveState(); }
+  });
+
+  const mapSel = document.getElementById('mapSelect'); MAPS.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = `${m.name} (Lv.${m.minLv}+)`; mapSel.appendChild(o); }); mapSel.value = state.mapId; mapSel.addEventListener('change', () => { state.mapId = mapSel.value; instance = null; spawnMobPack(); render(); saveState(); });
+  const diffSel = document.getElementById('dungeonDiffSelect'); diffSel.value = state.dungeonDiff || 'normal'; diffSel.addEventListener('change', () => { state.dungeonDiff = diffSel.value; saveState(); });
+
+  document.getElementById('btnToggleSound').addEventListener('click', (e) => { state.settings.sound = !state.settings.sound; e.currentTarget.textContent = `音效: ${state.settings.sound?'开':'关'}`; saveState(); });
+  document.getElementById('btnSpeed').addEventListener('click', (e) => { state.settings.speed = state.settings.speed===1?2:1; e.currentTarget.textContent = `速度: ${state.settings.speed}x`; startLoop(); saveState(); });
+  document.getElementById('btnAutoPick').addEventListener('click', (e) => { state.settings.autoSellWhite = !state.settings.autoSellWhite; e.currentTarget.textContent = `自动售卖普通装: ${state.settings.autoSellWhite?'开':'关'}`; saveState(); });
+  document.getElementById('btnFightNow').addEventListener('click', stepBattle);
+  document.getElementById('btnSummonBoss').addEventListener('click', () => { if (!instance) { spawnMobPack(true); render(); } });
+  document.getElementById('btnExitInstance').addEventListener('click', () => { instance = null; spawnMobPack(); render(); });
+  document.getElementById('btnClearLog').addEventListener('click', () => { logs = []; document.getElementById('logBox').innerHTML = ''; });
+  document.getElementById('btnResetExpStat').addEventListener('click', () => { expSamples = []; expStatStart = Date.now(); render(); });
+  document.getElementById('btnResetDungeonFree').addEventListener('click', () => {
+    state.bcFree = DAILY_FREE_ENTRIES;
+    state.dsFree = DAILY_FREE_ENTRIES;
+    checkDailyReset(state);
+    state.sheep.free = SHEEP_DAILY_FREE;
+    state.sheep.lastDate = todayStr();
+    state.lastDailyReset = todayStr();
+    addLog('已重置今日血色广场、恶魔广场与春节神兽美羊羊免费次数 (3/3)。', 'log-sys');
+    showBanner('✓ 已重置今日副本与神兽免费次数 (3/3)');
+    render(); saveState();
+  });
+  document.getElementById('btnEnterBC').addEventListener('click', () => enterDungeon('bc'));
+  document.getElementById('btnEnterDS').addEventListener('click', () => enterDungeon('ds'));
+  document.getElementById('btnCraftArchangel').addEventListener('click', () => {
+    if (state.archShard < ARCHANGEL_SHARDS_REQ || state.bag.length >= BAG_MAX) return;
+    state.archShard -= ARCHANGEL_SHARDS_REQ;
+    const archTpl = ITEM_TEMPLATES.weapon.find(w => w.kind === 'archangel');
+    const excCnt = 3 + Math.floor(Math.random() * 3); // 3~5条卓越
+    const weapon = makeItem('weapon', 6, excCnt, true, 0, 0, 1, archTpl);
+    state.bag.unshift(weapon);
+    playDing('exc');
+    showBanner(`★ 合成大天使之剑！幸运 · ${excCnt}卓越`);
+    addLog(`消耗999碎片合成【大天使之剑】(必带幸运 · ${excCnt}条卓越词条)！`, 'log-exc');
+    render(); saveState();
+  });
+  document.getElementById('btnBagPrev').addEventListener('click', () => { bagPage = Math.max(1, bagPage - 1); render(); });
+  document.getElementById('btnBagNext').addEventListener('click', () => { bagPage = Math.min(2, bagPage + 1); render(); });
+  document.getElementById('btnBagPage1').addEventListener('click', () => { bagPage = 1; render(); });
+  document.getElementById('btnBagPage2').addEventListener('click', () => { bagPage = 2; render(); });
+  document.getElementById('btnToggleMulti').addEventListener('click', () => { multiMode = !multiMode; if (!multiMode) multiSelected.clear(); render(); });
+  document.getElementById('btnSelectWhite').addEventListener('click', () => { state.bag.forEach(it => { if (!it.exc || !it.exc.length) multiSelected.add(it.id); }); render(); });
+  document.getElementById('btnSelectLowLvl').addEventListener('click', () => { state.bag.forEach(it => { if ((it.lvl || 0) < 7) multiSelected.add(it.id); }); render(); });
+  document.getElementById('btnSelectClear').addEventListener('click', () => { multiSelected.clear(); render(); });
+  document.getElementById('btnSellSelected').addEventListener('click', () => { let z = 0; state.bag = state.bag.filter(it => multiSelected.has(it.id) ? (z += itemSellPrice(it), false) : true); state.zen += z; multiSelected.clear(); render(); saveState(); });
+  document.getElementById('btnSellJunk').addEventListener('click', () => { let z = 0; state.bag = state.bag.filter(it => ((!it.exc || !it.exc.length) && !(it.lvl || 0) && !(it.opt || 0)) ? (z += itemSellPrice(it), false) : true); state.zen += z; render(); saveState(); });
+
+  document.getElementById('btnUpgradeLife').addEventListener('click', () => { const s = findSelected(); if (!s) return; const it = s.item, curOpt = Number(it.opt || 0); if (curOpt >= OPT_MAX || state.life < 1) return; state.life -= 1; const rate = Math.max(0.35, 0.85 - (curOpt / OPT_STEP) * 0.1) + (it.luck ? 0.15 : 0); if (Math.random() < rate) { it.opt = Math.min(OPT_MAX, curOpt + OPT_STEP); playDing('exc'); setChaosFeedback(`生命追加成功：【${it.name}】提升至 追${it.opt}！`, 'ok'); } else setChaosFeedback(`生命追加失败：【${it.name}】保持 追${curOpt}（不降级）。`, 'warn'); render(); saveState(); });
+  document.getElementById('btnRerollExc').addEventListener('click', () => {
+    const s = findSelected(); if (!s) return; const it = s.item, cnt = (it.exc || []).length; if (!cnt) return;
+    const useFeather = document.getElementById('chkFeatherBoost').checked;
+    if (state.chaos < 1 || state.soul < 2 || (useFeather && state.feather < 1)) return;
+    state.chaos -= 1; state.soul -= 2; if (useFeather) state.feather -= 1;
+    const pool = (it.slot === 'weapon' || it.slot === 'ring' || it.slot === 'ring2' || it.slot === 'necklace') ? [...EXC_WEAPON_POOL] : [...EXC_ARMOR_POOL], nextExc = [];
+    while (nextExc.length < cnt && pool.length > 0) { const idx = pickWeighted(pool); nextExc.push(pool.splice(idx, 1)[0]); }
+    it.exc = nextExc; if (useFeather && !it.luck && Math.random() < 0.35) it.luck = true;
+    playDing('exc'); setChaosFeedback(`洗练完成：【${it.name}】。`, 'ok'); render(); saveState();
+  });
+  document.getElementById('btnAscendExc').addEventListener('click', () => { const s = findSelected(); if (!s) return; const it = s.item; if (!it.exc || !it.exc.length || (it.excRank || 1) >= EXC_RANK_MAX || state.excEssence < 5 || state.soul < 1) return; state.excEssence -= 5; state.soul -= 1; it.excRank = (it.excRank || 1) + 1; playDing('exc'); setChaosFeedback(`词条升阶成功：阶${it.excRank}（消耗5精华+1灵魂）！`, 'ok'); render(); saveState(); });
+  document.getElementById('btnSalvageExc').addEventListener('click', () => {
+    const s = findSelected(); if (!s || s.where !== 'bag') return;
+    const it = s.item;
+    const essGain = Math.max(1, (it.exc ? it.exc.length : 0) * 2 + Math.floor((it.tier || 1) / 2));
+    state.excEssence += essGain;
+    let refundMsg = '';
+    if ((it.lvl || 0) >= DISMANTLE_MIN_LVL) {
+      const rb = Math.floor((it.spentBless || 0) * DISMANTLE_REFUND_RATE);
+      const rs = Math.floor((it.spentSoul || 0) * DISMANTLE_REFUND_RATE * SOUL_SALVAGE_MULT);
+      const rc = Math.floor((it.spentChaos || 0) * DISMANTLE_REFUND_RATE);
+      state.bless += rb; state.soul += rs; state.chaos += rc;
+      refundMsg = ` · 返还80%宝石：祝${rb}/灵${rs}/玛${rc}`;
+    }
+    multiSelected.delete(it.id); state.bag.splice(s.idx, 1); state.selectedId = null;
+    playDing('jewel'); setChaosFeedback(`拆解【${it.name}】得精华+${essGain}${refundMsg}`, 'ok');
+    render(); saveState();
+  });
+  const buyGold = (cost, key, label) => { if (state.zen < cost) return; state.zen -= cost; state[key] = (state[key] || 0) + 1; playDing('jewel'); setChaosFeedback(`兑换【${label}】×1。`, 'ok'); render(); saveState(); };
+  document.getElementById('btnBuyBless').addEventListener('click', () => buyGold(GOLD_BLESS_COST, 'bless', '祝福宝石'));
+  document.getElementById('btnBuySoul').addEventListener('click', () => buyGold(GOLD_SOUL_COST, 'soul', '灵魂宝石'));
+  document.getElementById('btnBuyChaos').addEventListener('click', () => buyGold(GOLD_CHAOS_COST, 'chaos', '玛雅之石'));
+  document.getElementById('btnUpgradeBless').addEventListener('click', () => { const s = findSelected(); if (!s || s.item.lvl >= 5) return; doEnhance(s.item); });
+  document.getElementById('btnUpgradeSoul').addEventListener('click', () => { const s = findSelected(); if (!s || s.item.lvl < 5 || s.item.lvl >= 10) return; doEnhance(s.item); });
+  document.getElementById('btnUpgradeChaos').addEventListener('click', () => { const s = findSelected(); if (!s || s.item.lvl < 10 || s.item.lvl >= 15) return; doEnhance(s.item); });
+  document.getElementById('btnCraftWing1').addEventListener('click', () => { if (state.chaos >= 1 && state.bless >= 2 && state.soul >= 2 && state.bag.length < BAG_MAX) { state.chaos--; state.bless -= 2; state.soul -= 2; state.bag.unshift(makeItem('wing', 4, 1, true, 0, 0, 1)); playDing('exc'); setChaosFeedback('合成一代翅膀成功！', 'ok'); render(); saveState(); } });
+  document.getElementById('btnCraftWing2').addEventListener('click', () => { if (state.feather >= 1 && state.chaos >= 2 && state.bless >= 4 && state.soul >= 4 && state.bag.length < BAG_MAX) { state.feather--; state.chaos -= 2; state.bless -= 4; state.soul -= 4; state.bag.unshift(makeItem('wing', 6, 2, true, 0, 0, 1)); playDing('exc'); setChaosFeedback('合成二代翅膀成功！', 'ok'); render(); saveState(); } });
+  document.getElementById('btnCraftWing3').addEventListener('click', () => { const s = findSelected(); if (!s || s.item.slot !== 'wing' || s.item.tier < 6 || state.feather < 3 || state.excEssence < 5 || state.life < 5) return; state.feather -= 3; state.excEssence -= 5; state.life -= 5; const tpl = ITEM_TEMPLATES.wing[2]; Object.assign(s.item, { tier: tpl.t, name: tpl.name, kind: tpl.kind, atk: Math.max(s.item.atk, tpl.atk), def: Math.max(s.item.def, tpl.def), hp: Math.max(s.item.hp, tpl.hp) }); playDing('exc'); setChaosFeedback(`进化成功：${s.item.name}！`, 'ok'); render(); saveState(); });
+  document.getElementById('btnManualSave').addEventListener('click', () => { saveState(); addLog('存档已保存。', 'log-sys'); });
+  document.getElementById('btnExportSave').addEventListener('click', () => { const b = new TextEncoder().encode(JSON.stringify(state)); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); document.getElementById('saveText').value = btoa(s); });
+  document.getElementById('btnImportSave').addEventListener('click', () => { try { const bin = atob(document.getElementById('saveText').value.trim()), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); state = sanitizeState(JSON.parse(new TextDecoder().decode(arr))); saveState(); spawnMobPack(); render(); addLog('导入成功。', 'log-sys'); } catch (_) { addLog('存档码无效。', 'log-warn'); } });
+  document.getElementById('btnResetGame').addEventListener('click', () => { if (window.confirm('清空本地进度？')) { clearStorage(); state = createDefaultState(); bagPage = 1; multiSelected.clear(); expSamples = []; expStatStart = Date.now(); spawnMobPack(); render(); } });
+  document.getElementById('btnDeleteCharacter').addEventListener('click', deleteCharacterAndRestart);
+  document.getElementById('btnEnterSheep').addEventListener('click', enterSheepBoss);
+  document.getElementById('btnRebirth').addEventListener('click', () => {
+    if (state.lv < REBIRTH_REQ_LV || (state.rebirth || 0) >= REBIRTH_MAX) return;
+    if (!window.confirm(`确定进行第 ${(state.rebirth || 0) + 1} 转吗？等级重置为 Lv.1，保留全部装备/宝石/材料，并额外获得 +${REBIRTH_BONUS_POINTS} 属性点！`)) return;
+    state.rebirth = (state.rebirth || 0) + 1;
+    state.lv = 1; state.exp = 0; state.points += REBIRTH_BONUS_POINTS;
+    const nd = getDerived(); state.hp = nd.maxHp; state.mp = nd.maxMp;
+    spawnMobPack(); render(); saveState();
+    playDing('exc');
+    showBanner(`🌟 恭喜达成第 ${state.rebirth} 转！获得 +${REBIRTH_BONUS_POINTS} 额外属性点`);
+    addLog(`🌟 转生成功！当前第 ${state.rebirth} 转（怪物属性已相应增强，经验效率提升）。`, 'log-jewel');
+  });
+
+  function startLoop() { if (battleTimer) clearInterval(battleTimer); battleTimer = setInterval(stepBattle, state.settings.speed === 2 ? 420 : 880); }
+  setInterval(() => {
+    const now = Date.now();
+    if (reviveUntil > 0) completeReviveIfReady(now);
+    if (instance && --instance.leftSec <= 0) finishInstance();
+    else { pruneExpSamples(now); render(); }
+  }, 1000);
+
+  function rollExpectedGain(expected) {
+    if (expected <= 0) return 0;
+    const base = Math.floor(expected);
+    const frac = expected - base;
+    return base + (Math.random() < frac ? 1 : 0);
+  }
+  function calcOfflineRewards(offlineSec, m, d, estKills, bossKills) {
+    const mobBlessExp = estKills * 0.0011;
+    const bossBlessExp = bossKills * 0.33;
+    const blessGain = rollExpectedGain(mobBlessExp + bossBlessExp);
+
+    const mobSoulExp = estKills * 0.001 * SOUL_DROP_MULT;
+    const bossSoulExp = bossKills * 0.30 * SOUL_DROP_MULT;
+    const soulGain = rollExpectedGain(mobSoulExp + bossSoulExp);
+
+    const chaosGain = rollExpectedGain(bossKills * 0.01);
+    const essenceGain = rollExpectedGain(m.tier >= 3 ? bossKills * (0.6 + m.tier * 0.15) : estKills * 0.002);
+    const featherGain = rollExpectedGain(m.tier >= 4 ? bossKills * 0.25 : 0);
+
+    const slots = ['weapon','helm','armor','pants','gloves','boots','necklace','ring','ring2'];
+    const baseExcRate = 0.04 + m.tier * 0.006;
+    const offlineExcRate = baseExcRate * 0.20 * 0.65; // 离线适度克制，避免刷满毕业装
+    const luckyExcRate = 0.25;
+    const rollCount = Math.min(240, Math.max(1, Math.floor(estKills * 0.14)));
+    const keptItems = [];
+    let soldZen = 0, overflowEss = 0;
+    const bagCapForOffline = Math.max(0, BAG_MAX - 10 - state.bag.length);
+    const maxKeep = Math.min(15, bagCapForOffline);
+
+    for (let i = 0; i < rollCount; i++) {
+      if (Math.random() >= offlineExcRate) continue;
+      const excCount = Math.random() < 0.02 ? 2 : 1;
+      const hasLuck = Math.random() < luckyExcRate;
+      const slot = slots[Math.floor(Math.random() * slots.length)];
+      const it = makeItem(slot, m.tier, excCount, hasLuck, 0, 0, 1);
+      if (hasLuck) {
+        if (keptItems.length < maxKeep) keptItems.push(it);
+        else overflowEss += Math.max(1, excCount * 2 + Math.floor(m.tier / 2));
+      } else {
+        soldZen += itemSellPrice(it);
+      }
+    }
+    return { blessGain, soulGain, chaosGain, essenceGain, featherGain, keptItems, soldZen, overflowEss };
+  }
+  function deleteCharacterAndRestart() {
+    if (!window.confirm('⚠️ 二次确认：确定要删除当前角色并从 1 级重新开始吗？等级、属性、穿戴/背包装备与宝石材料将被清空！')) return;
+    if (!window.confirm('🚨 最后确认：此操作不可撤销，角色将立即重置为 Lv.1 初始状态。继续？')) return;
+    clearStorage();
+    instance = null;
+    multiMode = false;
+    multiSelected.clear();
+    deathTimestamps = [];
+    reviveUntil = 0;
+    reviveSecRemaining = 0;
+    lastReviveChain = 0;
+    expSamples = [];
+    expStatStart = Date.now();
+    lastChaosMsg = '';
+    lastChaosKind = '';
+    state = createDefaultState();
+    bagPage = 1;
+    syncClassPeak();
+    spawnMobPack();
+    saveState();
+    render();
+    switchTab('battle');
+    showBanner('角色已删除，已从 Lv.1 重新开始');
+    addLog('角色已删除并重置为 Lv.1（等级、装备与宝石已清空）。', 'log-warn');
+  }
+
+  const offlineSec = Math.min(12 * 3600, Math.max(0, Math.floor((Date.now() - (state.lastActive || Date.now())) / 1000)));
+  if (offlineSec > 10) {
+    const m = getCurrentMap(), d = getDerived(), estKills = Math.max(1, Math.floor((offlineSec * 1000) / ((state.settings.speed === 2 ? 420 : 880) * 2.2)));
+    const bossKills = Math.floor((state.bossProgress + estKills) / BOSS_KILL_TARGET);
+    state.killCount += estKills; state.bossProgress = (state.bossProgress + estKills) % BOSS_KILL_TARGET;
+    const recPower = Math.max(1, m.atk * 1.4);
+    const powerFactor = Math.max(0.55, Math.min(1.15, d.atk / recPower));
+    const effKills = Math.max(1, Math.floor(estKills * powerFactor));
+    const zenGain = Math.floor(effKills * m.zen * (1 + d.zenPct / 100));
+    const expGain = Math.floor(effKills * m.exp);
+    const rw = calcOfflineRewards(offlineSec, m, d, effKills, bossKills);
+    state.zen += zenGain + rw.soldZen;
+    state.bless += rw.blessGain;
+    state.soul += rw.soulGain;
+    state.chaos += rw.chaosGain;
+    state.excEssence += rw.essenceGain + rw.overflowEss;
+    state.feather += rw.featherGain;
+    for (const it of rw.keptItems) {
+      if (state.bag.length < BAG_MAX) state.bag.unshift(it);
+    }
+    grantLevelsFromExp(expGain);
+    const parts = [
+      `约 ${effKills} 击杀(含 ${bossKills} Boss)`,
+      `经验+${expGain}`,
+      `金币+${zenGain + rw.soldZen}`
+    ];
+    if (rw.blessGain) parts.push(`祝+${rw.blessGain}`);
+    if (rw.soulGain) parts.push(`灵+${rw.soulGain}`);
+    if (rw.chaosGain) parts.push(`玛+${rw.chaosGain}`);
+    if (rw.essenceGain + rw.overflowEss) parts.push(`精+${rw.essenceGain + rw.overflowEss}`);
+    if (rw.featherGain) parts.push(`羽毛+${rw.featherGain}`);
+    if (rw.keptItems.length) parts.push(`幸运卓越装+${rw.keptItems.length}件`);
+    addLog(`离线 ${Math.floor(offlineSec / 60)} 分 ${offlineSec % 60} 秒（${m.name}）：${parts.join(' · ')}。`, 'log-sys');
+  }
+
+  syncClassPeak();
+  document.getElementById('btnToggleSound').textContent = `音效: ${state.settings.sound?'开':'关'}`;
+  document.getElementById('btnSpeed').textContent = `速度: ${state.settings.speed}x`;
+  document.getElementById('btnAutoPick').textContent = `自动售卖普通装: ${state.settings.autoSellWhite?'开':'关'}`;
+  spawnMobPack(); render(); startLoop();
+  addLog('已载入 v13.17：修复每日次数重置Bug · 黑市玛雅5000万 · 大天使999碎片(最高5卓越) · 升阶5精华+1灵 · 10格双套装 · 百转转生 · 春节神兽美羊羊！', 'log-sys');
+
+  let fxTick = 0, lastBoltTime = 0, cachedBolts = new WeakMap();
+  const bloomCanvas = document.createElement('canvas');
+  bloomCanvas.width = 128; bloomCanvas.height = 128;
+  const bloomCtx = bloomCanvas.getContext('2d');
+  function buildLightningPoints(cx, cy, rx, ry, startAng, arcSpan, segs, jitterAmp, seed) {
+    const pts = [];
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const ang = startAng + t * arcSpan;
+      const env = Math.sin(t * Math.PI);
+      const n1 = Math.sin(seed * 13.7 + i * 5.3) * 0.55 + Math.cos(seed * 7.1 + i * 11.7) * 0.35 + Math.sin(seed * 23.1 + i * 17.3) * 0.1;
+      const radJitter = (i === 0 || i === segs) ? 0 : n1 * jitterAmp * env;
+      pts.push([cx + Math.cos(ang) * (rx + radJitter), cy + Math.sin(ang) * (ry + radJitter)]);
+    }
+    return pts;
+  }
+  function strokeBolt(ctx, pts, color, width, alpha) {
+    if (pts.length < 2) return;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke(); ctx.restore();
+  }
+  function drawStarFlare(ctx, x, y, r, color, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 2.2); ctx.quadraticCurveTo(r * 0.25, -r * 0.25, r * 2.2, 0);
+    ctx.quadraticCurveTo(r * 0.25, r * 0.25, 0, r * 2.2);
+    ctx.quadraticCurveTo(-r * 0.25, r * 0.25, -r * 2.2, 0);
+    ctx.quadraticCurveTo(-r * 0.25, -r * 0.25, 0, -r * 2.2);
+    ctx.fill(); ctx.restore();
+  }
+  function drawEquipCanvasFx() {
+    const battleActive = document.getElementById('tab-battle')?.classList.contains('active');
+    const bagActive = document.getElementById('tab-bag')?.classList.contains('active');
+    if (!battleActive && !bagActive) return;
+    const canvases = document.querySelectorAll('.item-slot.fx-active canvas.slot-fx-canvas');
+    if (!canvases.length) return;
+    const now = performance.now();
+    fxTick += 0.19;
+    const refreshBolts = (now - lastBoltTime) >= 82;
+    if (refreshBolts) lastBoltTime = now;
+    canvases.forEach((cv, idx) => {
+      const ctx = cv.getContext('2d');
+      if (!ctx || !bloomCtx) return;
+      const lv = Number(cv.dataset.fxLv || 9);
+      const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+      bloomCtx.clearRect(0, 0, w, h);
+      const isPrism = lv >= 15, isGod = lv >= 13, isHigh = lv >= 10;
+      const rx = isPrism ? 48 : (isGod ? 46 : 44);
+      const ry = isPrism ? 48 : (isGod ? 46 : 44);
+      const arcCount = isPrism ? 6 : (isGod ? 5 : (isHigh ? 4 : 3));
+      let entry = cachedBolts.get(cv);
+      if (!entry || refreshBolts) {
+        const bolts = [];
+        for (let a = 0; a < arcCount; a++) {
+          const seed = fxTick * 3.7 + idx * 7.7 + a * 4.3;
+          const startAng = fxTick * (isPrism ? 1.65 : 1.05) + a * ((Math.PI * 2) / arcCount);
+          const span = isPrism ? 1.55 : 1.25;
+          const pts = buildLightningPoints(cx, cy, rx, ry, startAng, span, isPrism ? 11 : 8, isPrism ? 9.5 : 6.5, seed);
+          const branch = (isPrism || isGod || (isHigh && a % 2 === 0))
+            ? buildLightningPoints(pts[3][0], pts[3][1], 13, 13, startAng + 0.62, 0.92, 5, 4.8, seed + 2.5)
+            : null;
+          bolts.push({ pts, branch, hue: (fxTick * 95 + a * 68) % 360, a });
+        }
+        entry = bolts; cachedBolts.set(cv, entry);
+      }
+      // 1) 离屏辉光层（先画粗线再模糊，避免“铁丝圈”）
+      for (const b of entry) {
+        const glowCol = isPrism ? `hsla(${b.hue},100%,60%,0.95)` : (isGod ? (b.a % 2 === 0 ? 'rgba(232,121,249,0.92)' : 'rgba(34,211,238,0.92)') : (isHigh ? 'rgba(255,155,20,0.95)' : 'rgba(56,242,255,0.9)'));
+        strokeBolt(bloomCtx, b.pts, glowCol, isPrism ? 9.5 : 7.5, 0.85);
+        if (b.branch) strokeBolt(bloomCtx, b.branch, glowCol, 5.2, 0.65);
+      }
+      ctx.save();
+      ctx.filter = isPrism ? 'blur(7px)' : 'blur(5px)';
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(bloomCanvas, 0, 0);
+      ctx.restore();
+      // 2) 主体锐利电弧与白芯
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const b of entry) {
+        const outerCol = isPrism ? `hsla(${b.hue},100%,65%,0.96)` : (isGod ? (b.a % 2 === 0 ? 'rgba(217,70,239,0.95)' : 'rgba(34,211,238,0.95)') : (isHigh ? 'rgba(255,168,32,0.96)' : 'rgba(56,242,255,0.94)'));
+        const coreCol = isPrism ? '#ffffff' : (isGod ? '#fdf4ff' : (isHigh ? '#fff9db' : '#ecfeff'));
+        strokeBolt(ctx, b.pts, outerCol, isPrism ? 5.2 : 4.2, 0.78);
+        strokeBolt(ctx, b.pts, coreCol, isPrism ? 2.2 : 1.7, 1.0);
+        if (b.branch) {
+          strokeBolt(ctx, b.branch, outerCol, 2.8, 0.72);
+          strokeBolt(ctx, b.branch, '#ffffff', 1.15, 0.95);
+        }
+      }
+      // 3) 环绕火花与高阶星芒
+      const sparkCount = isPrism ? 16 : (isGod ? 12 : 9);
+      for (let p = 0; p < sparkCount; p++) {
+        const ang = fxTick * (isPrism ? 2.0 : 1.15) + p * ((Math.PI * 2) / sparkCount) + idx;
+        const rad = rx + 2 + Math.sin(fxTick * 2.9 + p * 1.9) * 6.2;
+        const px = cx + Math.cos(ang) * rad, py = cy + Math.sin(ang) * rad;
+        const isCyan = !isPrism && p % 2 === 0;
+        const pr = isPrism ? (2.4 + (p % 3) * 0.9) : (isCyan ? 2.7 : 2.3);
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fillStyle = isPrism ? `hsla(${(fxTick * 140 + p * 42) % 360},100%,75%,0.98)` : (isHigh ? (isCyan ? '#67e8f9' : '#ffd166') : (isGod ? '#f0abfc' : '#7dd3fc'));
+        ctx.fill();
+      }
+      if (isHigh || isGod || isPrism) {
+        const flareCount = isPrism ? 4 : (isGod ? 2 : 1);
+        for (let f = 0; f < flareCount; f++) {
+          const ang = fxTick * 0.65 + f * (Math.PI / 2);
+          const fx = cx + Math.cos(ang) * (rx + 4), fy = cy + Math.sin(ang) * (ry + 4);
+          drawStarFlare(ctx, fx, fy, isPrism ? 6.5 : 4.2, isPrism ? 'rgba(255,248,200,0.92)' : 'rgba(255,220,130,0.75)', fxTick * 1.4);
+        }
+      }
+      ctx.restore();
+    });
+  }
+  setInterval(drawEquipCanvasFx, 42);
+
+  setInterval(saveState, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });
+  window.addEventListener('pagehide', saveState);
+})();
+</script>
+</body>
+</html>
